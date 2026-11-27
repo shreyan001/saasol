@@ -1,47 +1,82 @@
 # OpenSpec: `sassol_escrow` Core Invariants & TDD Acceptance Criteria
 
 **Spec ID:** `SPEC-ESCROW-001`  
-**Status:** Normative (Lane C must satisfy 100% of test cases before M2 merge)
+**Status:** Normative (Lane C must satisfy 100% of test cases before M2 merge)  
+**Aligned With:** `research/01–04`, `docs/MOTIVATION-AND-CONTRACTS.md`
 
 ---
 
-## 1. Account Schema (PDAs)
+## 1. Enums & Account Schema (PDAs)
 
-### 1.1 `ProtocolConfig` (Seeds: `[b"config"]`)
-- `authority: Pubkey` (protocol admin, can register/verify protocol fee treasury)
-- `treasury: Pubkey` (receives 2.5% protocol fee)
+### 1.1 Domain Enums
+```rust
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ProductStatus {
+    Pending,    // Registered, awaiting steward activation
+    PreLaunch,  // Accepting escrow-protected pre-launch yearly/LTD bets until launch_deadline_ts
+    Active,     // Live and posting verified heartbeats
+    Abandoned,  // Killswitch triggered or launch deadline missed; unlocks pro-rata + contingency refund
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ListingArchetype {
+    ProprietaryAttested, // Closed-source allowed; governed by on-chain DataFlowAgreement + TEE proof
+    StewardManagedOSS,   // Licensed open-source repo packaged & operated by a Steward (YAML/Docker/TEE)
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ContractMode {
+    PreLaunchBet,     // Upfront early-adopter bet; 100% refundable if launch_deadline_ts is missed
+    YearlyEscrow,     // Multi-period yearly commitment released sequentially on verified heartbeats
+    LifetimeDeal,     // Multi-year vested LTD escrow (anti-rug protection)
+    RecurringEscrow,  // Standard multi-period escrowed subscription
+}
+```
+
+### 1.2 `ProtocolConfig` (Seeds: `[b"config"]`)
+- `authority: Pubkey`
+- `treasury: Pubkey` (receives 2.5% protocol upkeep fee)
 - `accepted_mint: Pubkey` (Devnet USDC SPL or Token-2022 mint)
 - `cc_verifier_program: Pubkey` (`solana-foundation/confidential-compute` verifier program ID)
-- `protocol_fee_bps: u16` (default `250` = 2.5%)
-- `ops_reserve_bps: u16` (default `3000` = 30.0%)
-- `contingency_bps: u16` (default `2000` = 20.0%)
+- `protocol_fee_bps: u16` (`250` = 2.5%)
+- `ops_reserve_bps: u16` (`3000` = 30.0%)
+- `contingency_bps: u16` (`2000` = 20.0%)
 - `next_product_id: u64`
 - `next_agreement_id: u64`
 - `bump: u8`
 
-### 1.2 `Product` (Seeds: `[b"product", product_id.to_le_bytes()]`)
+### 1.3 `Product` (Seeds: `[b"product", product_id.to_le_bytes()]`)
 - `product_id: u64`
-- `steward: Pubkey` (creator wallet; receives 47.5% payouts & holds killswitch authority)
-- `enclave_signer: Pubkey` (hardware-sealed Ed25519 key inside Docker TEE)
+- `archetype: ListingArchetype` (`ProprietaryAttested | StewardManagedOSS`)
+- `steward: Pubkey` (builder or OSS steward; receives 47.5% payouts & holds killswitch authority)
+- `enclave_signer: Pubkey` (hardware-sealed Ed25519 key inside Docker TEE / server)
 - `enclave_attestation_pda: Option<Pubkey>` (PDA verified by `solana-foundation/confidential-compute`)
-- `tee_verified: bool` (true iff on-chain attestation record is valid & unexpired)
+- `tee_verified: bool`
+- `data_flow_agreement_hash: [u8; 32]` (SHA-256 hash of certified Data-Flow Agreement: data collected, deployment target, zero-training guarantee, mishandling remedy)
+- `agreement_uri: String` (max 128 bytes; IPFS / Arweave JSON pointer)
+- `walkaway_bundle_uri: String` (max 128 bytes; personal-server Docker/YAML deployment bundle pointer)
 - `price_per_period: u64` (atomic token units, > 0)
-- `period_secs: i64` (duration per billing period in seconds; e.g. 60s for live demo or 1_209_600s for 14d)
-- `grace_secs: i64` (grace window after period due before missed-heartbeat refund unlocks)
-- `status: ProductStatus` (`Pending | Active | Abandoned`)
+- `period_secs: i64` (> 0; e.g. 60s for live demo, 2_592_000s for 30d)
+- `grace_secs: i64`
+- `launch_deadline_ts: i64` (`0` if already launched; Unix timestamp if `PreLaunch`)
+- `open_source_pledge_subs: u64` (optional milestone threshold; `0` = no pledge)
+- `committed_subscriptions: u64` (total active/funded agreements; tracks progress toward open-source pledge)
+- `open_bidding_enabled: bool` (true if Steward opens maintenance/deployments/models to OSS bidding)
+- `status: ProductStatus`
 - `last_heartbeat_period: u64`
 - `last_heartbeat_ts: i64`
+- `latest_trace_root: [u8; 32]` (Merkle root of signed execution/data-flow receipts anchored per heartbeat)
 - `ops_reserve_balance: u64`
 - `contingency_reserve_balance: u64`
-- `metadata_uri: String` (max 128 bytes; IPFS / Arweave / JSON descriptor)
 - `bump: u8`
 
-### 1.3 `Agreement` (Seeds: `[b"agreement", agreement_id.to_le_bytes()]`)
+### 1.4 `Agreement` (Seeds: `[b"agreement", agreement_id.to_le_bytes()]`)
 - `agreement_id: u64`
 - `product_id: u64`
+- `mode: ContractMode` (`PreLaunchBet | YearlyEscrow | LifetimeDeal | RecurringEscrow`)
 - `subscriber: Pubkey`
 - `refund_to: Pubkey`
-- `price_per_period: u64` (snapshotted at subscribe time)
+- `price_per_period: u64` (snapshotted)
 - `period_secs: i64` (snapshotted)
 - `grace_secs: i64` (snapshotted)
 - `start_ts: i64`
@@ -50,13 +85,14 @@
 - `released_periods: u64`
 - `escrow_balance: u64`
 - `contingency_contributed: u64`
+- `data_flow_agreement_hash: [u8; 32]` (snapshotted at subscribe time so terms cannot be silently altered!)
 - `refunded: bool`
 - `bump: u8`
 
-### 1.4 Token Vaults (PDA-Owned Token Accounts via `token_interface`)
-- `AgreementVault`: Seeds `[b"agreement_vault", agreement_id.to_le_bytes()]` — holds locked subscriber funds.
-- `OpsVault`: Seeds `[b"ops_vault", product_id.to_le_bytes()]` — holds 30% operational compute reserve.
-- `ContingencyVault`: Seeds `[b"contingency_vault", product_id.to_le_bytes()]` — holds 20% contingency buffer.
+### 1.5 Token Vaults (PDA-Owned via `anchor_spl::token_interface`)
+- `AgreementVault`: Seeds `[b"agreement_vault", agreement_id.to_le_bytes()]`
+- `OpsVault`: Seeds `[b"ops_vault", product_id.to_le_bytes()]`
+- `ContingencyVault`: Seeds `[b"contingency_vault", product_id.to_le_bytes()]`
 
 ---
 
@@ -64,9 +100,9 @@
 
 For every `release_period` of `price = agreement.price_per_period`:
 ```rust
-let fee = ((price as u128) * 250 / 10_000) as u64;
-let ops = ((price as u128) * 3_000 / 10_000) as u64;
-let contingency = ((price as u128) * 2_000 / 10_000) as u64;
+let fee = ((price as u128) * (config.protocol_fee_bps as u128) / 10_000) as u64;
+let ops = ((price as u128) * (config.ops_reserve_bps as u128) / 10_000) as u64;
+let contingency = ((price as u128) * (config.contingency_bps as u128) / 10_000) as u64;
 let steward_share = price
     .checked_sub(fee)
     .and_then(|v| v.checked_sub(ops))
@@ -83,13 +119,14 @@ let steward_share = price
 | Test ID | Instruction | Requirement / Assertion |
 |---|---|---|
 | `T-01` | `initialize_config` | Sets authority, treasury, mint, CC verifier program, and BPS splits (`250 + 3000 + 2000 <= 10000`). Rejects double init. |
-| `T-02` | `register_product` & `approve_product` | Registers product in `Pending` state (`price > 0`, `period_secs > 0`). Only `steward` can transition `Pending -> Active`. |
-| `T-03` | `subscribe` | Single atomic transaction transfers `price_per_period * periods` from subscriber ATA to `AgreementVault`. Sets `start_product_period = product.last_heartbeat_period + 1`. Rejects `Pending`/`Abandoned` products or `periods == 0`. |
-| `T-04` | `heartbeat` | Only `product.enclave_signer` may sign. Rejects `Abandoned` product. Requires `period > product.last_heartbeat_period`. When `enclave_attestation_pda` is configured, verifies the PDA against `cc_verifier_program` (valid owner, matching enclave key, unexpired slot/timestamp) in ≤1,500 CU. |
-| `T-05` | `release_period` (blocked) | Fails with `HeartbeatMissing` if `product.last_heartbeat_period < agreement.start_product_period + released_periods`. |
-| `T-06` | `release_period` (atomic 4-way split) | Permissionless crank! Atomically transfers `steward_share` → Steward ATA, `ops` → `OpsVault`, `contingency` → `ContingencyVault`, `fee` → Treasury ATA in ONE transaction. Verifies exact 0-dust sum across prime numbers (e.g., `price = 997`, `1_000_003`). |
+| `T-02` | `register_product` & `activate_product` | Registers `ProprietaryAttested` or `StewardManagedOSS` product with non-zero `data_flow_agreement_hash`, optional `launch_deadline_ts`, `open_source_pledge_subs`, and `open_bidding_enabled`. Only `steward` can transition `Pending -> PreLaunch | Active`. |
+| `T-03` | `subscribe` | Single atomic tx transfers `price_per_period * periods` from subscriber ATA to `AgreementVault`. Snapshots `data_flow_agreement_hash` and `start_product_period`. Increments `product.committed_subscriptions`. Accepts `PreLaunch` (for `PreLaunchBet`) and `Active` products; rejects `Pending`/`Abandoned` or `periods == 0`. |
+| `T-04` | `heartbeat` | Only `product.enclave_signer` may sign. Rejects `Abandoned` product. Requires `period > product.last_heartbeat_period`. Anchors `latest_trace_root`. Transitions `PreLaunch -> Active` on first verified heartbeat (before `launch_deadline_ts`). When `enclave_attestation_pda` is set, verifies PDA against `cc_verifier_program` in ≤1,500 CU. |
+| `T-05` | `release_period` (blocked) | Fails with `HeartbeatMissing` if `product.status == PreLaunch` or `product.last_heartbeat_period < agreement.start_product_period + released_periods`. |
+| `T-06` | `release_period` (atomic 4-way split) | Permissionless crank! Atomically transfers `steward_share` → Steward ATA, `ops` → `OpsVault`, `contingency` → `ContingencyVault`, `fee` → Treasury ATA in ONE tx. Verifies exact 0-dust sum on prime prices (`997`, `1_000_003`). |
 | `T-07` | `declare_abandoned` | Only `product.steward` can call. Irreversibly sets `ProductStatus::Abandoned`. Subsequent `heartbeat` calls MUST fail. |
-| `T-08` | `claim_refund` (killswitch) | Permissionless crank! Transfers `unreleased_periods * price` from `AgreementVault` PLUS `agreement.contingency_contributed` from `ContingencyVault` to `agreement.refund_to`. Sets `refunded = true`. Rejects double refund. |
-| `T-09` | `claim_refund` (missed heartbeat after grace) | Advances clock (`Clock::unix_timestamp`) past `start_ts + (released_periods + 1) * period_secs + grace_secs` with missing heartbeat. Transfers `unreleased_periods * price` from `AgreementVault` to `refund_to`. |
-| `T-10` | `claim_refund` (premature) | Fails if product is `Active` and current time is within period + grace window. |
+| `T-08` | `claim_refund` (killswitch) | Permissionless crank! Returns `unreleased_periods * price` from `AgreementVault` PLUS `agreement.contingency_contributed` from `ContingencyVault` to `refund_to`. Sets `refunded = true`. Rejects double refund. |
+| `T-09` | `claim_refund` (missed heartbeat OR missed launch deadline) | Unlocks 100% refund when (a) `product.status == PreLaunch` and `Clock::unix_timestamp > launch_deadline_ts`, OR (b) `Clock::unix_timestamp > start_ts + (released_periods + 1) * period_secs + grace_secs` with missing heartbeat. |
+| `T-10` | `claim_refund` (premature) | Fails if product is `PreLaunch` before deadline or `Active` within period + grace window. |
 | `T-11` | Token-2022 Compatibility | Full subscribe → heartbeat → release → abandon → refund lifecycle passes using BOTH standard SPL Token and Token-2022 mints via `token_interface`. |
+| `T-12` | Open-Source Pledge Counter | Reaching `committed_subscriptions >= open_source_pledge_subs` emits `OpenSourcePledgeReached` event cleanly on-chain. |

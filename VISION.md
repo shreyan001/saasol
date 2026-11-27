@@ -1,36 +1,40 @@
 # VISION.md — SASSOL (Solana Stash / Sol Privos)
 
-> *Draft baseline prepared for stress-testing via `kunchenguid/vision` (`/vision`). Once initial PRs land, run `/vision` to replace speculative statements with commit-evidenced principles.*
+> *Baseline vision aligned with `research/01–04`. Ready for stress-testing via `kunchenguid/vision` (`/vision`).*
 
 ## 1. Identity
 
-**SASSOL** is the atomic, hardware-attested billing and private inference escrow layer for SaaS and autonomous AI agents on Solana.
+**SASSOL** is a consumer-first private SaaS & private inference platform, product catalog, and non-token retail fundraising protocol on Solana.
 
-Users lock stablecoins into a non-custodial Solana PDA vault once. Funds stream to creators and GPU TEE inference budgets only while a hardware-verified enclave proves liveness on-chain. If the service dies, stops attesting, or triggers its killswitch, every subscriber recovers 100% of unspent periods plus their 20% contingency buffer in a single atomic transaction.
+It combines the polish and discoverability of a modern software store with **contract-verified privacy, auditable information-flow trails, and escrow-protected economics**:
+- **Consumers** pay privately (even at a modest privacy premium) for everyday SaaS and AI applications — notes, social tools, research agents, enterprise clouds — and receive on-chain certification of what data is collected, where it runs, that **zero data is used for training**, and automatic pro-rata refunds if anything is mishandled or abandoned. They can also deploy the software on their own personal servers with their own stack.
+- **Proprietary Builders** host traditional SaaS and raise non-dilutive retail capital via **pre-launch yearly bets** and **escrow-protected lifetime-deal (LTD) contracts** — **without launching speculative tokens or being forced to open-source their proprietary code**.
+- **Open-Source Stewards** take properly licensed open-source repositories that normal users cannot self-host, handle all backend YAML, Docker inference/app containers, deployments, and future migration scripts, and earn a transparent cut while operating private subscriptions on Solana.
 
 ---
 
 ## 2. Core Principles
 
-1. **Contract-First, Atomic-First.** Every dollar split (47.5% Steward / 30% Ops Reserve / 20% Contingency / 2.5% Protocol Fee), heartbeat check, and refund invariant lives in Rust on Solana — never in a trusted backend database. If any leg of a split fails, the entire transaction reverts.
-2. **Hardware Proof Over Trust-Me Badges.** "Private AI" without verifiable silicon is marketing theater. Every confidential agent heartbeat and inference receipt binds to an on-chain TEE attestation PDA (`solana-foundation/confidential-compute`, checked in ≤1,500 CU) or an inspectable Intel TDX / AMD SEV-SNP quote.
-3. **Latest-Generation Solana Ergonomics.** Build exclusively on `@solana/kit`, `@solana/react`, Codama, Anchor 1.2.x / Pinocchio, LiteSVM/Surfpool, Token-2022 interfaces, and x402/Payment Channels. Legacy `@solana/web3.js` v1 debt is forbidden.
-4. **Consumer Protection as Default UX.** The primary user action is not "read smart contract hex" — it is *Subscribe with Downside Protection*, *Verify Enclave*, and *1-Click Pro-Rata Refund*. A non-technical user must understand where every cent goes in under 5 seconds.
-5. **Zero-Friction Machine Economy.** Autonomous agents must be able to pay for Dockerized confidential inference per token from the 30% Ops Reserve via x402 / Payment Channels without human checkout screens or exposed root wallets.
+1. **Consumer-First Clarity & Safety Over Ideology.** SASSOL is **not** aggressive CROPS purism. Users do not want to compile source code to take private notes; founders do not want to give away proprietary IP on Day 1. Instead, on-chain **Service & Data-Flow Agreements (Agreements-as-Proofs)** paired with hardware TEE / ZK verification provide clear, enforceable proof of safety and automatic financial recourse.
+2. **Contract-Verified Data Trails, Zero-Training By Default.** Every listed service anchors a hashed `DataFlowAgreement` on Solana declaring data boundaries, deployment topology, zero-training guarantees, and mishandling remedies — reinforced by `solana-foundation/confidential-compute` hardware attestation (≤1,500 CU lookup) and signed execution receipts.
+3. **Guaranteed Developer Revenue, Deterred Bad Actors.** Subscribers fund escrows upfront (yearly bets, LTDs, or recurring periods), giving good builders and stewards guaranteed, locked future cash flow. Funds unlock only on verified launch and ongoing liveness — making rug pulls economically impossible.
+4. **Stewardship Unlocks Open Source for Everyone.** Great open-source tools fail to reach everyday users because DevOps, YAML, Docker inference, and private cloud ops are hard. Stewards bridge that gap professionally, and can optionally open maintenance and model hosting to **open bidding** so external open-source contributors earn from the same rail.
+5. **Optional, Incentive-Aligned Decentralization.** Founders keep their IP by default — or set an on-chain **Subscription-Milestone Open-Source Pledge** (open-sourcing the project once $N$ future subscriptions are committed) so early adopters literally crowd-fund open public software.
+6. **Best-of-Solana Contract Composability.** Pair custom `sassol_escrow` (locked pre-launch bets, LTD vesting, atomic 4-way splits, TEE heartbeat gating, pro-rata refunds) with Solana Foundation's audited **`Subscriptions & Allowances`** (recurring renewals + capped AI agent allowances), **`pay-kit` (`x402`/`MPP`) + `Payment Channels`** (metered private inference), and **Token-2022 Confidential Balances / Helius Privacy Rings**.
 
 ---
 
 ## 3. What SASSOL Refuses to Become
 
-- **Not a Cluttered Hackathon Dashboard (Pandem Postmortem):** SASSOL refuses to repeat Pandem's fragmented UX, noisy wallet-extension popups, unstyled multi-tab forms, or mock-only on-ramp pages that break immersion. Every screen must look like a shipped consumer fintech + developer tool.
-- **Not Custodial SaaS Billing:** No platform admin key can ever sweep subscriber escrow vaults or block a valid `claim_refund` after grace expiry or killswitch.
-- **Not Fake "AI Wrapper" Crypto:** AI and Solana must each do irreplaceable work — Solana enforces escrow, attestation verification, and metered machine settlement; the Docker TEE enclave executes private inference and signs verifiable receipts.
-- **Not Over-Engineered Before Shipping Devnet:** Stage 1 (`sassol_escrow` + Attested Heartbeat + Private Docker Inference + Minimalist UI) ships end-to-end on Devnet first. Governance (`sassol_registry`) and Payment Channel batch settlement (`sassol_budget`) layer cleanly on top without blocking the core demo.
+- **Not Aggressive CROPS:** We never reject great proprietary SaaS solely because its repo is closed, as long as it commits to an auditable on-chain `DataFlowAgreement`, verified execution/TEE proofs, and escrow protection.
+- **Not a Speculative Token Launchpad:** Funding comes from real customers buying future yearly contracts or protected lifetime deals — never pump-and-dump coins.
+- **Not Just a GPU Wrapper:** Private inference is one pillar; the platform hosts full, serious SaaS applications (proprietary and steward-operated open source) plus BYO personal-server deployment scripts.
+- **Not a Cluttered Hackathon Dashboard (Pandem Postmortem):** Every screen must feel like a high-craft consumer product store (Braun / Teenage Engineering / Linear clarity) with zero fragile wallet overlays or unreadable raw hex dumps.
 
 ---
 
-## 4. Hard Fault-Lines (For `/vision` Stress-Testing)
+## 4. Fault-Lines to Stress-Test via `/vision`
 
-1. **Privacy vs. Devnet Demo Reliability:** Should Stage 1 use standard SPL USDC + Token-2022 interface (works in every Devnet wallet today) while keeping Token-2022 Confidential Balances & Solana Privacy Rings as an opt-in privacy toggle, OR block the demo waiting for wallet support of encrypted balances? *(Default stance: SPL + Token-2022 `token_interface` on Devnet for universal wallet UX + live Privacy Mode toggle showcasing Confidential Balances / Privacy Rings architecture.)*
-2. **On-Chain Enclave Verification vs. Local Dev Mode:** When judges run the repo locally without an AMD SEV-SNP / Intel TDX bare-metal server, how should attestation behave? *(Default stance: Live Devnet integration with `solana-foundation/confidential-compute` verifier PDA + Phala/Nito real quote verification when deployed, with a clearly badged deterministic Devnet simulator fallback for local judge testing — never silently faking a pass.)*
-3. **Single Monolithic Program vs. 3 Modular Programs:** Should we deploy 1 unified Anchor program for speed or 3 modular programs (`sassol_escrow`, `sassol_budget`, `sassol_registry`)? *(Default stance: Build `sassol_escrow` first to 100% Devnet completion in M2–M4, then expand cleanly into `sassol_budget` and `sassol_registry` in parallel lanes via M5 so the hackathon submission is guaranteed rock-solid even under tight deadlines.)*
+1. **Proprietary Proof Rigor vs. Builder Friction:** What is the minimum verifiable proof required to earn the **"Certified Private"** badge on a proprietary app — `DataFlowAgreement` hash + `Solana Confidential Compute` Devnet PDA attestation, or also signed per-request trace logs?
+2. **Pre-Launch Bet Escrow Deadlines:** If a builder raises 100 yearly contracts pre-launch and slips by 2 weeks, should `launch_deadline_ts` auto-unlock 100% refunds immediately, or allow a single subscriber-voted extension?
+3. **Payment Privacy Honesty:** How prominently should the checkout UI explain the distinction between **amount confidentiality** (Token-2022 Confidential Balances / Default Privacy Ring) vs. **full address anonymity** (Enterprise Custom Rings) so users never hold false privacy assumptions?
