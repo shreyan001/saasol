@@ -1,0 +1,19 @@
+# OpenSpec Configuration for SASSOL (Fission-AI/openspec)
+schema: spec-driven
+project:
+  name: sassol
+  description: Decentralized, hardware-attested SaaS & Private AI Agent Subscription Escrow on Solana
+  stack:
+    programs: Rust (Anchor 1.2.x / Pinocchio, SPL Token + Token-2022 token_interface)
+    clients: TypeScript (@solana/kit v8, @solana/react, Codama)
+    testing: LiteSVM, Mollusk, Surfpool
+    inference: Docker Confidential VM (Solana Confidential Compute / Phala TDX+GPU TEE)
+    payments: x402 / MPP (solana-foundation/pay-kit), Solana Payment Channels
+paths:
+  specs: openspec/specs
+  changes: openspec/changes
+  archive: openspec/archive
+rules:
+  - Every on-chain instruction MUST have a corresponding TDD test in tests/ before merging.
+  - Every UI state transition MUST read from Codama-generated @solana/kit clients.
+  - Zero rounding dust is permitted in any escrow split or refund calculation.
