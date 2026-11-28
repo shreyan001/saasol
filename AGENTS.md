@@ -53,3 +53,14 @@ See [`context/RESOURCES-AND-SKILLS.md`](context/RESOURCES-AND-SKILLS.md) for all
   - `npm run typecheck && npm run build` for TypeScript/Next.js changes
   - `docker build` check for `docker/` changes
 - **Hackathon Reminder:** Dev3Pack requires a **public GitHub repo**, **Devnet deployment addresses in `README.md`**, and a **<3-minute demo video**.
+
+
+---
+
+## 4. Coordination standard (added 28-11-2026 14:00 IST; supersedes any "one task at a time" wording)
+- **Ids:** nodes N1..N10 and N6a..N6f, lanes L1..L3 (at most 3 at once, one agy agent each), requirement patches RP-NNN, waves. Mapping: L1 = N2, L2 = N1, L3 = N3 and N4.
+- **Standard:** `openspec/STANDARD.md` (changes with design.md and evidence-ticked tasks, ADRs in `openspec/adr/`). Comms and waves: `stillworks-solana/docs/coordination/` (PROVIDES, REQUIRES, CHANGELOG, ACK per node; consensus check before every merge gate).
+- **Missing element found while building:** file a requirement patch (`docs/coordination/requirements/RP-NNN-<slug>.md`); do not work around it.
+- **Evidence:** every gate result is committed under `docs/evidence/wave-<N>/` with the tested commit SHA.
+- **Behaviour decisions already made** (see ADRs): split 2.5/30/20/47.5; max 12 periods; release and refund permissionless; contingency refunded only on Abandoned or a missed launch deadline; voting 3 points per platform per subscribed user; backend Supabase + Helius; routes per ADR-0007.
+- Integration rule: `docs/INTEGRATION-CONTRACT.md` (kept in `stillworks-solana/docs/`): IDL, Codama, zod/Drizzle, api, web, one fixture, `npm run e2e:local`.

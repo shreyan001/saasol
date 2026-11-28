@@ -1,5 +1,9 @@
 # MILESTONES.md — Parallel-Agent Execution Plan (48-Hour Dev3Pack Sprint)
 
+> **Routes updated 28-11-2026 (shreyan, ADR-0007):** `/catalog` is now `/listings` (alias `/app`); `/p/[id]` is `/listings/<slug>`; `/me` is `/user/dashboard`; `/steward` is `/developer/dashboard` (onboarding `/developer/onboarding`); `/agent` is `/developer/dashboard/agent` (proposed); `/governance` is `/listings/<slug>/vote`; new `/data` and `/docs`. Voting is 3 points per platform per subscribed user. At most 12 periods per subscription. Any route named below is the old one.
+>
+> **Also:** the `sassol_budget` parameters named below (burst cap, cost dampener, 7-day review lock) are Stage 2 and undecided; do not build them yet. Lane names C/I/W/Q are mapped in `docs/WORK-SPLIT.md`.
+
 Structured for **Antigravity CLI (`agy`) + `kunchenguid/firstmate` + `Fission-AI/openspec` + TDD**.
 
 ---

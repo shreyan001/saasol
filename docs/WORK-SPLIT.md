@@ -1,5 +1,7 @@
 # WORK-SPLIT.md — Parallel Agent Worktree Lanes (`kunchenguid/firstmate`)
 
+> **Superseded for the sprint (28-11-2026 14:00 IST).** Lanes are now L1 to L3, at most 3 at once, and map to nodes: Lane C = L1 = N2 (`fm/l1-contracts`); Lane W = L3 = N3 and N4 (`fm/l3-web`); the api and indexer is L2 = N1 (`fm/l2-api`, owns `api/`, `packages/shared/src/schemas` and `logic`). Lane I (`docker/`, `agent/`) is N8 and N9, queued. Lane Q is the coordinator. The file ownership below still applies inside each lane. Rules: `openspec/STANDARD.md`, ADR-0006.
+
 To prevent git merge conflicts when running 3–4 coding agents simultaneously via **First Mate (`kunchenguid/firstmate`)** in Antigravity CLI (`agy`), every worker lane owns an exclusive directory slice.
 
 ---

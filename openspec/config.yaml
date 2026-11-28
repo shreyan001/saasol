@@ -1,19 +1,43 @@
-# OpenSpec Configuration for SASSOL (Fission-AI/openspec)
+# OpenSpec configuration for Stillworks Solana (saasol). Standard: openspec/STANDARD.md
+# Updated 2026-11-28 14:00 IST. `rules` uses OpenSpec's per-artifact map; run `openspec validate` once the CLI is installed (not checked here).
 schema: spec-driven
 project:
   name: sassol
-  description: Decentralized, hardware-attested SaaS & Private AI Agent Subscription Escrow on Solana
+  description: Decentralized, hardware-attested SaaS and private AI agent subscription escrow on Solana
   stack:
-    programs: Rust (Anchor 1.2.x / Pinocchio, SPL Token + Token-2022 token_interface)
-    clients: TypeScript (@solana/kit v8, @solana/react, Codama)
-    testing: LiteSVM, Mollusk, Surfpool
-    inference: Docker Confidential VM (Solana Confidential Compute / Phala TDX+GPU TEE)
+    programs: Rust (Anchor 1.2.x; Pinocchio only for CU-critical paths), SPL Token and Token-2022 via token_interface
+    clients: TypeScript (@solana/kit 8, @solana/kit-plugin-wallet, Codama)
+    api: Hono, Drizzle, zod; Supabase Postgres (PGlite in tests); Helius webhook ingest
+    testing: LiteSVM (real .so, REQUIRE_SO=1), Surfpool, anchor test, node --test
+    inference: Docker confidential VM (Solana Confidential Compute / Phala TDX+GPU TEE)
     payments: x402 / MPP (solana-foundation/pay-kit), Solana Payment Channels
 paths:
   specs: openspec/specs
   changes: openspec/changes
   archive: openspec/archive
+  adr: openspec/adr
+  standard: openspec/STANDARD.md
+nodes: [N1, N2, N3, N4, N5, N6, N6a, N6b, N6c, N6d, N6e, N6f, N7, N8, N9, N10]
+lanes: [L1, L2, L3]
+context: |
+  Stillworks Solana for the Dev3pack hackathon. Node ids N1..N10 and N6a..N6f, lanes L1..L3, requirement patches RP-NNN.
+  Coordination (PROVIDES / REQUIRES / CHANGELOG / ACK per node, waves, requirement patches) lives in stillworks-solana/docs/coordination.
+  Binding rules: docs/INTEGRATION-CONTRACT.md (IDL -> Codama -> zod/Drizzle -> api -> web, one fixture, npm run e2e:local), max 3 lanes,
+  3 voting points per platform per subscribed user, at most 12 periods per subscription, release and refund are permissionless,
+  contingency is refunded only when a product is Abandoned or missed its launch deadline. No .env or keys in git. No push without shreyan.
 rules:
-  - Every on-chain instruction MUST have a corresponding TDD test in tests/ before merging.
-  - Every UI state transition MUST read from Codama-generated @solana/kit clients.
-  - Zero rounding dust is permitted in any escrow split or refund calculation.
+  proposal:
+    - Include a `Node:` line with one node id from `nodes` and a `Lane:` line (L1..L3 or none).
+    - Include an `RPs:` line listing every requirement patch this change implements or depends on (or `none`).
+    - State the contract impact (none, additive or breaking) and list the PROVIDES/REQUIRES rows that change.
+  specs:
+    - Behaviour conflicts (refund rule, vote scope, period limit, routes) are settled here and in an ADR before any build task starts.
+    - Zero rounding dust is permitted in any escrow split or refund calculation.
+  design:
+    - design.md is REQUIRED for every change, even a small one.
+    - Link every ADR it relies on (openspec/adr/NNNN-*.md) and every interface by node PROVIDES version.
+  tasks:
+    - Every on-chain instruction MUST have a TDD test in tests/ before its task is ticked.
+    - Every UI state transition MUST read through web/lib/api.ts and write through web/lib/send-tx.ts using Codama builders.
+    - A task is ticked only with `evidence: <command> @ <commit sha>` on the same line; otherwise it stays unticked.
+    - The last task of every change is the gate command from the node's PROVIDES.md and the consensus check (docs/coordination/WAVES.md).

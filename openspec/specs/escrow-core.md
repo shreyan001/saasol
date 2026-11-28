@@ -130,3 +130,12 @@ let steward_share = price
 | `T-10` | `claim_refund` (premature) | Fails if product is `PreLaunch` before deadline or `Active` within period + grace window. |
 | `T-11` | Token-2022 Compatibility | Full subscribe → heartbeat → release → abandon → refund lifecycle passes using BOTH standard SPL Token and Token-2022 mints via `token_interface`. |
 | `T-12` | Open-Source Pledge Counter | Reaching `committed_subscriptions >= open_source_pledge_subs` emits `OpenSourcePledgeReached` event cleanly on-chain. |
+
+
+---
+
+## 5. Amendments 2026-11-28 (ADR-0004, ADR-0005; Pandem S1-3 and S1-5)
+- **T-03 amended:** `subscribe` also rejects `periods > 12` (`MAX_PERIODS = 12`, appended error `PeriodsTooLarge`). Demo defaults: 1 USDC, 5 minute period, 2 minute grace. The "configurable up to 14d/30d" wording in section 4 is superseded.
+- **T-09 amended:** a missed heartbeat refunds the unreleased escrow only. The contingency share is refunded only for `declare_abandoned` (T-08) and for a missed `launch_deadline_ts` (case a).
+- **New tests:** `T-25` `subscribe` with 12 periods succeeds and with 13 fails; `T-26` `claim_refund` after a missed heartbeat returns escrow and leaves `contingency_contributed` in the ContingencyVault; `T-27` `claim_refund` after Abandoned returns both.
+- **Rule reminders:** release and refund are permissionless; the heartbeat is signed by the agent key; the killswitch by the steward.

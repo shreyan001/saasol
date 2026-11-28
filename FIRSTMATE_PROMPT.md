@@ -1,5 +1,7 @@
 # FIRSTMATE_PROMPT.md — Kickoff Prompt for `kunchenguid/firstmate` in `agy`
 
+> **Updated 28-11-2026 14:00 IST:** branch names for the sprint are `fm/l1-contracts`, `fm/l2-api`, `fm/l3-web` (nodes N2, N1, N3/N4); `fm/m3-web-ux` below is historical. At most 3 lanes, one agy agent each, no timers or polling. Binding: `openspec/STANDARD.md` and ADR-0006.
+
 Paste this prompt into your primary First Mate session (`cd firstmate && agy`) to orchestrate parallel agents across isolated worktrees on `shreyan001/saasol`.
 
 ---

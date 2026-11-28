@@ -1,5 +1,7 @@
 # PRD.md — SASSOL (Solana Stash / Sol Privos)
 
+> **Routes updated 28-11-2026 (shreyan, ADR-0007):** `/catalog` is now `/listings` (alias `/app`); `/p/[id]` is `/listings/<slug>`; `/me` is `/user/dashboard`; `/steward` is `/developer/dashboard` (onboarding `/developer/onboarding`); `/agent` is `/developer/dashboard/agent` (proposed); `/governance` is `/listings/<slug>/vote`; new `/data` and `/docs`. Voting is 3 points per platform per subscribed user. At most 12 periods per subscription. Any route named below is the old one.
+
 ## 1. Product Summary
 
 **SASSOL** is a consumer-first private SaaS & private inference platform, product catalog, and contract-backed subscription fundraising engine on Solana.
