@@ -9,6 +9,7 @@ use crate::constants::*;
 use crate::errors::EscrowError;
 use crate::events::OpenSourcePledgeReached;
 use crate::instructions::{
+    contingency_refundable, max_grant, validate_grant,
     apply_abandonment, apply_activation, apply_heartbeat_transition, compute_refund_amounts,
     is_refund_eligible, validate_and_price_subscription, validate_config_params,
     validate_register_params, validate_release_preconditions, verify_cc_attestation_data,
@@ -271,11 +272,16 @@ fn t03_subscribe_validation_and_snapshots() {
     assert!(validate_and_price_subscription(
         &active_product,
         ContractMode::LifetimeDeal,
-        36,
+        12,
         refund_to,
         1_000
     )
     .is_ok());
+    // T-03 amended (ADR-0004): 36 periods now exceeds MAX_PERIODS for every mode.
+    assert_err_code(
+        validate_and_price_subscription(&active_product, ContractMode::LifetimeDeal, 36, refund_to, 1_000),
+        EscrowError::PeriodsTooLarge,
+    );
 
     // Abandoned rejected
     apply_abandonment(&mut active_product, steward).unwrap();
@@ -451,6 +457,7 @@ fn t08_claim_refund_killswitch_and_double_refund_guard() {
     agreement.released_periods = 2;
     agreement.escrow_balance -= agreement.price_per_period * 2;
     agreement.contingency_contributed += split.contingency * 2;
+    product.contingency_reserve_balance += split.contingency * 2;
 
     // Killswitch triggered
     apply_abandonment(&mut product, steward).unwrap();
@@ -598,4 +605,120 @@ fn t12_open_source_pledge_counter_and_event() {
     assert_eq!(decoded.product_id, 3);
     assert_eq!(decoded.committed_subscriptions, 5);
     assert_eq!(decoded.open_source_pledge_subs, 5);
+}
+
+// ---- Amendments 2026-11-28 (ADR-0004, ADR-0005) ----
+
+#[test]
+fn t25_subscribe_max_periods_12() {
+    let steward = Pubkey::new_unique();
+    let enclave = Pubkey::new_unique();
+    let refund_to = Pubkey::new_unique();
+    let mut product = sample_product(steward, enclave, 0);
+    apply_activation(&mut product, steward, ProductStatus::Active, 1_000).unwrap();
+
+    assert_eq!(MAX_PERIODS, 12);
+    let total =
+        validate_and_price_subscription(&product, ContractMode::RecurringEscrow, 12, refund_to, 1_000)
+            .unwrap();
+    assert_eq!(total, 12 * 997);
+    assert_err_code(
+        validate_and_price_subscription(&product, ContractMode::RecurringEscrow, 13, refund_to, 1_000),
+        EscrowError::PeriodsTooLarge,
+    );
+}
+
+#[test]
+fn t26_missed_heartbeat_refunds_escrow_only() {
+    let steward = Pubkey::new_unique();
+    let enclave = Pubkey::new_unique();
+    let subscriber = Pubkey::new_unique();
+    let refund_to = Pubkey::new_unique();
+
+    let mut product = sample_product(steward, enclave, 0);
+    apply_activation(&mut product, steward, ProductStatus::Active, 1_000).unwrap();
+    let mut agreement =
+        sample_agreement(&product, subscriber, refund_to, ContractMode::RecurringEscrow, 4, 1_000);
+    let split = compute_period_split(agreement.price_per_period, 250, 3000, 2000).unwrap();
+
+    // Period 1 heartbeat + release, then period 2 heartbeat is missed.
+    apply_heartbeat_transition(&mut product, enclave, 1, [3u8; 32], 1_050).unwrap();
+    agreement.released_periods = 1;
+    agreement.escrow_balance -= agreement.price_per_period;
+    agreement.contingency_contributed += split.contingency;
+    product.contingency_reserve_balance += split.contingency;
+
+    // Period 2 deadline = 1000 + 2*60 + 30 = 1150
+    assert!(!contingency_refundable(&product, 1_151));
+    let (escrow_refund, contingency_refund) =
+        compute_refund_amounts(&product, &agreement, 1_151).unwrap();
+    assert_eq!(escrow_refund, 3 * 997);
+    assert_eq!(contingency_refund, 0, "contingency stays in the ContingencyVault (ADR-0005)");
+}
+
+#[test]
+fn t27_abandoned_refunds_escrow_and_contingency() {
+    let steward = Pubkey::new_unique();
+    let enclave = Pubkey::new_unique();
+    let subscriber = Pubkey::new_unique();
+    let refund_to = Pubkey::new_unique();
+
+    let mut product = sample_product(steward, enclave, 0);
+    apply_activation(&mut product, steward, ProductStatus::Active, 1_000).unwrap();
+    let mut agreement =
+        sample_agreement(&product, subscriber, refund_to, ContractMode::RecurringEscrow, 4, 1_000);
+    let split = compute_period_split(agreement.price_per_period, 250, 3000, 2000).unwrap();
+    agreement.released_periods = 1;
+    agreement.escrow_balance -= agreement.price_per_period;
+    agreement.contingency_contributed += split.contingency;
+    product.contingency_reserve_balance += split.contingency;
+
+    apply_abandonment(&mut product, steward).unwrap();
+    assert!(contingency_refundable(&product, 1_100));
+    let (escrow_refund, contingency_refund) =
+        compute_refund_amounts(&product, &agreement, 1_100).unwrap();
+    assert_eq!(escrow_refund, 3 * 997);
+    assert_eq!(contingency_refund, split.contingency);
+
+    // Missed launch deadline (case a) also refunds contingency.
+    let mut pre = sample_product(steward, enclave, 2_000);
+    apply_activation(&mut pre, steward, ProductStatus::PreLaunch, 1_000).unwrap();
+    assert!(!contingency_refundable(&pre, 2_000));
+    assert!(contingency_refundable(&pre, 2_001));
+}
+
+#[test]
+fn t28_contingency_grant_cap_and_lock() {
+    let steward = Pubkey::new_unique();
+    let enclave = Pubkey::new_unique();
+    let mut product = sample_product(steward, enclave, 0);
+    apply_activation(&mut product, steward, ProductStatus::Active, 1_000).unwrap();
+    product.contingency_reserve_balance = 10_000;
+
+    assert_eq!(max_grant(10_000).unwrap(), 2_000);
+    assert_eq!(max_grant(9).unwrap(), 1);
+    validate_grant(&product, 2_000).unwrap();
+    assert_err_code(validate_grant(&product, 2_001), EscrowError::GrantTooLarge);
+    assert_err_code(validate_grant(&product, 0), EscrowError::NothingToRefund);
+
+    apply_abandonment(&mut product, steward).unwrap();
+    assert_err_code(validate_grant(&product, 1), EscrowError::ContingencyLocked);
+}
+
+#[test]
+fn t29_refund_capped_by_reserve_after_grants() {
+    let steward = Pubkey::new_unique();
+    let enclave = Pubkey::new_unique();
+    let subscriber = Pubkey::new_unique();
+    let refund_to = Pubkey::new_unique();
+    let mut product = sample_product(steward, enclave, 0);
+    apply_activation(&mut product, steward, ProductStatus::Active, 1_000).unwrap();
+    let mut agreement =
+        sample_agreement(&product, subscriber, refund_to, ContractMode::RecurringEscrow, 2, 1_000);
+    agreement.released_periods = 1;
+    agreement.contingency_contributed = 500;
+    product.contingency_reserve_balance = 300; // a grant already paid 200
+    apply_abandonment(&mut product, steward).unwrap();
+    let (_, contingency_refund) = compute_refund_amounts(&product, &agreement, 1_100).unwrap();
+    assert_eq!(contingency_refund, 300);
 }

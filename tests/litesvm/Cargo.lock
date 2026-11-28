@@ -1851,6 +1851,7 @@ dependencies = [
  "solana-transaction",
  "solana-transaction-error",
  "spl-associated-token-account-interface",
+ "spl-token-2022-interface 3.1.2",
  "spl-token-interface 3.0.0",
 ]
 
@@ -2305,6 +2306,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
+name = "sassol_budget"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "anchor-spl",
+ "sassol_escrow",
+]
+
+[[package]]
 name = "sassol_escrow"
 version = "0.1.0"
 dependencies = [
@@ -2319,7 +2329,9 @@ dependencies = [
  "anchor-lang",
  "litesvm",
  "litesvm-token",
+ "sassol_budget",
  "sassol_escrow",
+ "sassol_registry",
  "solana-account",
  "solana-address 2.7.0",
  "solana-clock 4.0.0",
@@ -2332,6 +2344,15 @@ dependencies = [
  "solana-transaction",
  "spl-token-2022-interface 3.1.2",
  "spl-token-interface 3.0.0",
+]
+
+[[package]]
+name = "sassol_registry"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "anchor-spl",
+ "sassol_escrow",
 ]
 
 [[package]]

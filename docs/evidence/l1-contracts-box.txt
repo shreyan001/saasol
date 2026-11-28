@@ -1,0 +1,18 @@
+# L1 contracts box verification, 28-11-2026 ~14:45 IST, tree = c01aeb7 + contracts.patch
+# Toolchain: rustc 1.100.0, anchor-cli 1.2.2 (crates anchor-lang 1.2.1), agave/solana-cli 4.1.2, cargo-build-sbf 4.1.0 (platform-tools v1.54)
+# anchor build: OK, 3 .so, no stack-frame warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (target/debug/build/sassol_budget/b64e60bbfb827ba1/out/sassol_budget-b64e60bbfb827ba1)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/build/sassol_escrow/90d6c6038b7e432d/out/sassol_escrow-90d6c6038b7e432d)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/build/sassol_registry/eb6120d4bf584d05/out/sassol_registry-eb6120d4bf584d05)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test litesvm_bridge_budget_and_registry ... ok
+test litesvm_t01_to_t12_full_suite ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

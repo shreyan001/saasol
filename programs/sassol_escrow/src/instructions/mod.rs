@@ -9,6 +9,8 @@ pub mod initialize_config;
 pub mod register_product;
 pub mod release_period;
 pub mod subscribe;
+pub mod sweep_ops_to_budget;
+pub mod release_contingency_grant;
 
 pub use activate_product::*;
 pub use claim_refund::*;
@@ -18,6 +20,8 @@ pub use initialize_config::*;
 pub use register_product::*;
 pub use release_period::*;
 pub use subscribe::*;
+pub use sweep_ops_to_budget::*;
+pub use release_contingency_grant::*;
 
 /// Shared checked SPL / Token-2022 transfer helper.
 pub fn transfer_tokens_checked<'info>(

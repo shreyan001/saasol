@@ -9,8 +9,10 @@ publish = false
 [dev-dependencies]
 anchor-lang = "1.2.1"
 litesvm = "0.18"
-litesvm-token = "0.18"
+litesvm-token = { version = "0.18", features = ["token-2022"] }
 sassol_escrow = { path = "../../programs/sassol_escrow", features = ["no-entrypoint"] }
+sassol_budget = { path = "../../programs/sassol_budget", features = ["no-entrypoint"] }
+sassol_registry = { path = "../../programs/sassol_registry", features = ["no-entrypoint"] }
 solana-account = "4.3.0"
 solana-address = "~2.7.0"
 solana-clock = "4.0"

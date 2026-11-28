@@ -75,6 +75,10 @@ pub fn validate_and_price_subscription(
     now: i64,
 ) -> Result<u64> {
     require!(periods > 0, EscrowError::InvalidPeriods);
+    require!(
+        periods <= crate::constants::MAX_PERIODS,
+        EscrowError::PeriodsTooLarge
+    );
     require!(refund_to != Pubkey::default(), EscrowError::InvalidAddress);
 
     match product.status {

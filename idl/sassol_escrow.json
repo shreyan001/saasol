@@ -584,6 +584,122 @@
       ]
     },
     {
+      "name": "release_contingency_grant",
+      "docs": [
+        "Additive (Wave 1 bridge): pay a passed contingency fix proposal (registry-signed)."
+      ],
+      "discriminator": [
+        246,
+        244,
+        254,
+        59,
+        73,
+        56,
+        21,
+        112
+      ],
+      "accounts": [
+        {
+          "name": "governance",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "contingency_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  116,
+                  105,
+                  110,
+                  103,
+                  101,
+                  110,
+                  99,
+                  121,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "recipient_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "release_period",
       "discriminator": [
         157,
@@ -937,6 +1053,109 @@
           "type": "pubkey"
         }
       ]
+    },
+    {
+      "name": "sweep_ops_to_budget",
+      "docs": [
+        "Additive (Wave 1 bridge): sweep the 30% ops share into the sassol_budget vault."
+      ],
+      "discriminator": [
+        248,
+        191,
+        190,
+        30,
+        109,
+        172,
+        184,
+        138
+      ],
+      "accounts": [
+        {
+          "name": "crank",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "ops_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  112,
+                  115,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "budget_vault",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
     }
   ],
   "accounts": [
@@ -980,703 +1199,9 @@
       ]
     }
   ],
-  "types": [
-    {
-      "name": "Agreement",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "agreement_id",
-            "type": "u64"
-          },
-          {
-            "name": "product_id",
-            "type": "u64"
-          },
-          {
-            "name": "mode",
-            "type": {
-              "defined": {
-                "name": "ContractMode"
-              }
-            }
-          },
-          {
-            "name": "subscriber",
-            "type": "pubkey"
-          },
-          {
-            "name": "refund_to",
-            "type": "pubkey"
-          },
-          {
-            "name": "price_per_period",
-            "type": "u64"
-          },
-          {
-            "name": "period_secs",
-            "type": "i64"
-          },
-          {
-            "name": "grace_secs",
-            "type": "i64"
-          },
-          {
-            "name": "start_ts",
-            "type": "i64"
-          },
-          {
-            "name": "start_product_period",
-            "type": "u64"
-          },
-          {
-            "name": "funded_periods",
-            "type": "u64"
-          },
-          {
-            "name": "released_periods",
-            "type": "u64"
-          },
-          {
-            "name": "escrow_balance",
-            "type": "u64"
-          },
-          {
-            "name": "contingency_contributed",
-            "type": "u64"
-          },
-          {
-            "name": "data_flow_agreement_hash",
-            "type": {
-              "array": [
-                "u8",
-                32
-              ]
-            }
-          },
-          {
-            "name": "refunded",
-            "type": "bool"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "ConfigInitialized",
-      "type": {
-        "fields": [
-          {
-            "name": "authority",
-            "type": "pubkey"
-          },
-          {
-            "name": "treasury",
-            "type": "pubkey"
-          },
-          {
-            "name": "accepted_mint",
-            "type": "pubkey"
-          },
-          {
-            "name": "cc_verifier_program",
-            "type": "pubkey"
-          },
-          {
-            "name": "protocol_fee_bps",
-            "type": "u16"
-          },
-          {
-            "name": "ops_reserve_bps",
-            "type": "u16"
-          },
-          {
-            "name": "contingency_bps",
-            "type": "u16"
-          }
-        ],
-        "kind": "struct"
-      }
-    },
-    {
-      "name": "ContractMode",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "PreLaunchBet"
-          },
-          {
-            "name": "YearlyEscrow"
-          },
-          {
-            "name": "LifetimeDeal"
-          },
-          {
-            "name": "RecurringEscrow"
-          }
-        ]
-      }
-    },
-    {
-      "name": "HeartbeatRecorded",
-      "type": {
-        "fields": [
-          {
-            "name": "product_id",
-            "type": "u64"
-          },
-          {
-            "name": "period",
-            "type": "u64"
-          },
-          {
-            "name": "timestamp",
-            "type": "i64"
-          },
-          {
-            "name": "trace_root",
-            "type": {
-              "array": [
-                "u8",
-                32
-              ]
-            }
-          },
-          {
-            "name": "tee_verified",
-            "type": "bool"
-          },
-          {
-            "name": "status",
-            "type": {
-              "defined": {
-                "name": "ProductStatus"
-              }
-            }
-          }
-        ],
-        "kind": "struct"
-      }
-    },
-    {
-      "name": "ListingArchetype",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "ProprietaryAttested"
-          },
-          {
-            "name": "StewardManagedOSS"
-          }
-        ]
-      }
-    },
-    {
-      "name": "OpenSourcePledgeReached",
-      "type": {
-        "fields": [
-          {
-            "name": "product_id",
-            "type": "u64"
-          },
-          {
-            "name": "committed_subscriptions",
-            "type": "u64"
-          },
-          {
-            "name": "open_source_pledge_subs",
-            "type": "u64"
-          }
-        ],
-        "kind": "struct"
-      }
-    },
-    {
-      "name": "PeriodReleased",
-      "type": {
-        "fields": [
-          {
-            "name": "agreement_id",
-            "type": "u64"
-          },
-          {
-            "name": "product_id",
-            "type": "u64"
-          },
-          {
-            "name": "released_periods",
-            "type": "u64"
-          },
-          {
-            "name": "price",
-            "type": "u64"
-          },
-          {
-            "name": "steward_share",
-            "type": "u64"
-          },
-          {
-            "name": "ops",
-            "type": "u64"
-          },
-          {
-            "name": "contingency",
-            "type": "u64"
-          },
-          {
-            "name": "fee",
-            "type": "u64"
-          }
-        ],
-        "kind": "struct"
-      }
-    },
-    {
-      "name": "Product",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "product_id",
-            "type": "u64"
-          },
-          {
-            "name": "archetype",
-            "type": {
-              "defined": {
-                "name": "ListingArchetype"
-              }
-            }
-          },
-          {
-            "name": "steward",
-            "type": "pubkey"
-          },
-          {
-            "name": "enclave_signer",
-            "type": "pubkey"
-          },
-          {
-            "name": "enclave_attestation_pda",
-            "type": {
-              "option": "pubkey"
-            }
-          },
-          {
-            "name": "tee_verified",
-            "type": "bool"
-          },
-          {
-            "name": "data_flow_agreement_hash",
-            "type": {
-              "array": [
-                "u8",
-                32
-              ]
-            }
-          },
-          {
-            "name": "agreement_uri",
-            "type": "string"
-          },
-          {
-            "name": "walkaway_bundle_uri",
-            "type": "string"
-          },
-          {
-            "name": "price_per_period",
-            "type": "u64"
-          },
-          {
-            "name": "period_secs",
-            "type": "i64"
-          },
-          {
-            "name": "grace_secs",
-            "type": "i64"
-          },
-          {
-            "name": "launch_deadline_ts",
-            "type": "i64"
-          },
-          {
-            "name": "open_source_pledge_subs",
-            "type": "u64"
-          },
-          {
-            "name": "committed_subscriptions",
-            "type": "u64"
-          },
-          {
-            "name": "open_bidding_enabled",
-            "type": "bool"
-          },
-          {
-            "name": "status",
-            "type": {
-              "defined": {
-                "name": "ProductStatus"
-              }
-            }
-          },
-          {
-            "name": "last_heartbeat_period",
-            "type": "u64"
-          },
-          {
-            "name": "last_heartbeat_ts",
-            "type": "i64"
-          },
-          {
-            "name": "latest_trace_root",
-            "type": {
-              "array": [
-                "u8",
-                32
-              ]
-            }
-          },
-          {
-            "name": "ops_reserve_balance",
-            "type": "u64"
-          },
-          {
-            "name": "contingency_reserve_balance",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "ProductAbandoned",
-      "type": {
-        "fields": [
-          {
-            "name": "product_id",
-            "type": "u64"
-          },
-          {
-            "name": "steward",
-            "type": "pubkey"
-          },
-          {
-            "name": "reason_code",
-            "type": "u16"
-          },
-          {
-            "name": "timestamp",
-            "type": "i64"
-          }
-        ],
-        "kind": "struct"
-      }
-    },
-    {
-      "name": "ProductActivated",
-      "type": {
-        "fields": [
-          {
-            "name": "product_id",
-            "type": "u64"
-          },
-          {
-            "name": "steward",
-            "type": "pubkey"
-          },
-          {
-            "name": "status",
-            "type": {
-              "defined": {
-                "name": "ProductStatus"
-              }
-            }
-          }
-        ],
-        "kind": "struct"
-      }
-    },
-    {
-      "name": "ProductRegistered",
-      "type": {
-        "fields": [
-          {
-            "name": "product_id",
-            "type": "u64"
-          },
-          {
-            "name": "steward",
-            "type": "pubkey"
-          },
-          {
-            "name": "archetype",
-            "type": {
-              "defined": {
-                "name": "ListingArchetype"
-              }
-            }
-          },
-          {
-            "name": "price_per_period",
-            "type": "u64"
-          },
-          {
-            "name": "period_secs",
-            "type": "i64"
-          },
-          {
-            "name": "grace_secs",
-            "type": "i64"
-          },
-          {
-            "name": "launch_deadline_ts",
-            "type": "i64"
-          },
-          {
-            "name": "open_source_pledge_subs",
-            "type": "u64"
-          },
-          {
-            "name": "open_bidding_enabled",
-            "type": "bool"
-          },
-          {
-            "name": "data_flow_agreement_hash",
-            "type": {
-              "array": [
-                "u8",
-                32
-              ]
-            }
-          }
-        ],
-        "kind": "struct"
-      }
-    },
-    {
-      "name": "ProductStatus",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "Pending"
-          },
-          {
-            "name": "PreLaunch"
-          },
-          {
-            "name": "Active"
-          },
-          {
-            "name": "Abandoned"
-          }
-        ]
-      }
-    },
-    {
-      "name": "ProtocolConfig",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "authority",
-            "type": "pubkey"
-          },
-          {
-            "name": "treasury",
-            "type": "pubkey"
-          },
-          {
-            "name": "accepted_mint",
-            "type": "pubkey"
-          },
-          {
-            "name": "cc_verifier_program",
-            "type": "pubkey"
-          },
-          {
-            "name": "protocol_fee_bps",
-            "type": "u16"
-          },
-          {
-            "name": "ops_reserve_bps",
-            "type": "u16"
-          },
-          {
-            "name": "contingency_bps",
-            "type": "u16"
-          },
-          {
-            "name": "next_product_id",
-            "type": "u64"
-          },
-          {
-            "name": "next_agreement_id",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "RefundClaimed",
-      "type": {
-        "fields": [
-          {
-            "name": "agreement_id",
-            "type": "u64"
-          },
-          {
-            "name": "product_id",
-            "type": "u64"
-          },
-          {
-            "name": "refund_to",
-            "type": "pubkey"
-          },
-          {
-            "name": "escrow_refund",
-            "type": "u64"
-          },
-          {
-            "name": "contingency_refund",
-            "type": "u64"
-          },
-          {
-            "name": "timestamp",
-            "type": "i64"
-          }
-        ],
-        "kind": "struct"
-      }
-    },
-    {
-      "name": "RegisterProductParams",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "archetype",
-            "type": {
-              "defined": {
-                "name": "ListingArchetype"
-              }
-            }
-          },
-          {
-            "name": "enclave_signer",
-            "type": "pubkey"
-          },
-          {
-            "name": "enclave_attestation_pda",
-            "type": {
-              "option": "pubkey"
-            }
-          },
-          {
-            "name": "data_flow_agreement_hash",
-            "type": {
-              "array": [
-                "u8",
-                32
-              ]
-            }
-          },
-          {
-            "name": "agreement_uri",
-            "type": "string"
-          },
-          {
-            "name": "walkaway_bundle_uri",
-            "type": "string"
-          },
-          {
-            "name": "price_per_period",
-            "type": "u64"
-          },
-          {
-            "name": "period_secs",
-            "type": "i64"
-          },
-          {
-            "name": "grace_secs",
-            "type": "i64"
-          },
-          {
-            "name": "launch_deadline_ts",
-            "type": "i64"
-          },
-          {
-            "name": "open_source_pledge_subs",
-            "type": "u64"
-          },
-          {
-            "name": "open_bidding_enabled",
-            "type": "bool"
-          }
-        ]
-      }
-    },
-    {
-      "name": "Subscribed",
-      "type": {
-        "fields": [
-          {
-            "name": "agreement_id",
-            "type": "u64"
-          },
-          {
-            "name": "product_id",
-            "type": "u64"
-          },
-          {
-            "name": "subscriber",
-            "type": "pubkey"
-          },
-          {
-            "name": "refund_to",
-            "type": "pubkey"
-          },
-          {
-            "name": "mode",
-            "type": {
-              "defined": {
-                "name": "ContractMode"
-              }
-            }
-          },
-          {
-            "name": "periods",
-            "type": "u64"
-          },
-          {
-            "name": "total_amount",
-            "type": "u64"
-          },
-          {
-            "name": "start_product_period",
-            "type": "u64"
-          }
-        ],
-        "kind": "struct"
-      }
-    }
-  ],
-  "constants": [],
   "events": [
     {
+      "name": "ConfigInitialized",
       "discriminator": [
         181,
         49,
@@ -1686,10 +1211,23 @@
         167,
         178,
         91
-      ],
-      "name": "ConfigInitialized"
+      ]
     },
     {
+      "name": "ContingencyGrantReleased",
+      "discriminator": [
+        46,
+        200,
+        174,
+        93,
+        171,
+        1,
+        171,
+        53
+      ]
+    },
+    {
+      "name": "HeartbeatRecorded",
       "discriminator": [
         171,
         129,
@@ -1699,10 +1237,10 @@
         84,
         30,
         86
-      ],
-      "name": "HeartbeatRecorded"
+      ]
     },
     {
+      "name": "OpenSourcePledgeReached",
       "discriminator": [
         32,
         47,
@@ -1712,10 +1250,23 @@
         186,
         98,
         93
-      ],
-      "name": "OpenSourcePledgeReached"
+      ]
     },
     {
+      "name": "OpsSweptToBudget",
+      "discriminator": [
+        118,
+        50,
+        48,
+        115,
+        49,
+        119,
+        177,
+        212
+      ]
+    },
+    {
+      "name": "PeriodReleased",
       "discriminator": [
         249,
         85,
@@ -1725,10 +1276,10 @@
         163,
         214,
         42
-      ],
-      "name": "PeriodReleased"
+      ]
     },
     {
+      "name": "ProductAbandoned",
       "discriminator": [
         79,
         80,
@@ -1738,10 +1289,10 @@
         211,
         60,
         177
-      ],
-      "name": "ProductAbandoned"
+      ]
     },
     {
+      "name": "ProductActivated",
       "discriminator": [
         122,
         228,
@@ -1751,10 +1302,10 @@
         94,
         99,
         124
-      ],
-      "name": "ProductActivated"
+      ]
     },
     {
+      "name": "ProductRegistered",
       "discriminator": [
         116,
         97,
@@ -1764,10 +1315,10 @@
         211,
         170,
         221
-      ],
-      "name": "ProductRegistered"
+      ]
     },
     {
+      "name": "RefundClaimed",
       "discriminator": [
         136,
         64,
@@ -1777,10 +1328,10 @@
         244,
         208,
         130
-      ],
-      "name": "RefundClaimed"
+      ]
     },
     {
+      "name": "Subscribed",
       "discriminator": [
         135,
         59,
@@ -1790,8 +1341,7 @@
         236,
         138,
         228
-      ],
-      "name": "Subscribed"
+      ]
     }
   ],
   "errors": [
@@ -1979,6 +1529,777 @@
       "code": 6036,
       "name": "DuplicateMutableAccount",
       "msg": "Duplicate mutable token accounts are not permitted"
+    },
+    {
+      "code": 6037,
+      "name": "PeriodsTooLarge",
+      "msg": "Periods exceed MAX_PERIODS (12)"
+    },
+    {
+      "code": 6038,
+      "name": "InvalidBudgetVault",
+      "msg": "Destination is not the sassol_budget vault for this product"
+    },
+    {
+      "code": 6039,
+      "name": "InvalidGovernanceAuthority",
+      "msg": "Signer is not the sassol_registry governance authority for this product"
+    },
+    {
+      "code": 6040,
+      "name": "GrantTooLarge",
+      "msg": "Grant exceeds 20% of the contingency reserve"
+    },
+    {
+      "code": 6041,
+      "name": "ContingencyLocked",
+      "msg": "Contingency is locked for refunds once a product is Abandoned"
+    }
+  ],
+  "types": [
+    {
+      "name": "Agreement",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "mode",
+            "type": {
+              "defined": {
+                "name": "ContractMode"
+              }
+            }
+          },
+          {
+            "name": "subscriber",
+            "type": "pubkey"
+          },
+          {
+            "name": "refund_to",
+            "type": "pubkey"
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "start_ts",
+            "type": "i64"
+          },
+          {
+            "name": "start_product_period",
+            "type": "u64"
+          },
+          {
+            "name": "funded_periods",
+            "type": "u64"
+          },
+          {
+            "name": "released_periods",
+            "type": "u64"
+          },
+          {
+            "name": "escrow_balance",
+            "type": "u64"
+          },
+          {
+            "name": "contingency_contributed",
+            "type": "u64"
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "refunded",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "accepted_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "cc_verifier_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "protocol_fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "ops_reserve_bps",
+            "type": "u16"
+          },
+          {
+            "name": "contingency_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ContingencyGrantReleased",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "recipient_token_account",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "remaining_reserve",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ContractMode",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "PreLaunchBet"
+          },
+          {
+            "name": "YearlyEscrow"
+          },
+          {
+            "name": "LifetimeDeal"
+          },
+          {
+            "name": "RecurringEscrow"
+          }
+        ]
+      }
+    },
+    {
+      "name": "HeartbeatRecorded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "period",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "trace_root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "tee_verified",
+            "type": "bool"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ProductStatus"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ListingArchetype",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "ProprietaryAttested"
+          },
+          {
+            "name": "StewardManagedOSS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpenSourcePledgeReached",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "committed_subscriptions",
+            "type": "u64"
+          },
+          {
+            "name": "open_source_pledge_subs",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpsSweptToBudget",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "budget_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PeriodReleased",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "released_periods",
+            "type": "u64"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "steward_share",
+            "type": "u64"
+          },
+          {
+            "name": "ops",
+            "type": "u64"
+          },
+          {
+            "name": "contingency",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Product",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "archetype",
+            "type": {
+              "defined": {
+                "name": "ListingArchetype"
+              }
+            }
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "enclave_signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "enclave_attestation_pda",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "tee_verified",
+            "type": "bool"
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "agreement_uri",
+            "type": "string"
+          },
+          {
+            "name": "walkaway_bundle_uri",
+            "type": "string"
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "launch_deadline_ts",
+            "type": "i64"
+          },
+          {
+            "name": "open_source_pledge_subs",
+            "type": "u64"
+          },
+          {
+            "name": "committed_subscriptions",
+            "type": "u64"
+          },
+          {
+            "name": "open_bidding_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ProductStatus"
+              }
+            }
+          },
+          {
+            "name": "last_heartbeat_period",
+            "type": "u64"
+          },
+          {
+            "name": "last_heartbeat_ts",
+            "type": "i64"
+          },
+          {
+            "name": "latest_trace_root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "ops_reserve_balance",
+            "type": "u64"
+          },
+          {
+            "name": "contingency_reserve_balance",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProductAbandoned",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "reason_code",
+            "type": "u16"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProductActivated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ProductStatus"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProductRegistered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "archetype",
+            "type": {
+              "defined": {
+                "name": "ListingArchetype"
+              }
+            }
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "launch_deadline_ts",
+            "type": "i64"
+          },
+          {
+            "name": "open_source_pledge_subs",
+            "type": "u64"
+          },
+          {
+            "name": "open_bidding_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProductStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "PreLaunch"
+          },
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Abandoned"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtocolConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "accepted_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "cc_verifier_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "protocol_fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "ops_reserve_bps",
+            "type": "u16"
+          },
+          {
+            "name": "contingency_bps",
+            "type": "u16"
+          },
+          {
+            "name": "next_product_id",
+            "type": "u64"
+          },
+          {
+            "name": "next_agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RefundClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "refund_to",
+            "type": "pubkey"
+          },
+          {
+            "name": "escrow_refund",
+            "type": "u64"
+          },
+          {
+            "name": "contingency_refund",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RegisterProductParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "archetype",
+            "type": {
+              "defined": {
+                "name": "ListingArchetype"
+              }
+            }
+          },
+          {
+            "name": "enclave_signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "enclave_attestation_pda",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "agreement_uri",
+            "type": "string"
+          },
+          {
+            "name": "walkaway_bundle_uri",
+            "type": "string"
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "launch_deadline_ts",
+            "type": "i64"
+          },
+          {
+            "name": "open_source_pledge_subs",
+            "type": "u64"
+          },
+          {
+            "name": "open_bidding_enabled",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Subscribed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "subscriber",
+            "type": "pubkey"
+          },
+          {
+            "name": "refund_to",
+            "type": "pubkey"
+          },
+          {
+            "name": "mode",
+            "type": {
+              "defined": {
+                "name": "ContractMode"
+              }
+            }
+          },
+          {
+            "name": "periods",
+            "type": "u64"
+          },
+          {
+            "name": "total_amount",
+            "type": "u64"
+          },
+          {
+            "name": "start_product_period",
+            "type": "u64"
+          }
+        ]
+      }
     }
   ]
-}
+}

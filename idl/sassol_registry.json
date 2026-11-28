@@ -1,0 +1,1610 @@
+{
+  "address": "5rx4h3QoLjn6ecizkuXiNmayrqT2cGtu5sLm3HCnL5P2",
+  "metadata": {
+    "name": "sassol_registry",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "SASSOL storefront registry, trust ranking, and Waterfall Contingency Hub program"
+  },
+  "docs": [
+    "sassol_registry: the public catalog. Listings, a 3-points-per-platform voting round",
+    "for subscribed users, a trust score (0.35 uptime / 0.35 privacy passport /",
+    "0.15 replaceability / 0.15 SLA), and the Waterfall Contingency Hub (fix proposals paid",
+    "from the 20% contingency reserve after a 3-day subscriber vote)."
+  ],
+  "instructions": [
+    {
+      "name": "cast_points",
+      "docs": [
+        "A subscribed user (any live agreement on the platform) spends some of their",
+        "3 points for the current round on a listing."
+      ],
+      "discriminator": [
+        179,
+        214,
+        105,
+        92,
+        103,
+        173,
+        13,
+        224
+      ],
+      "accounts": [
+        {
+          "name": "voter",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "registry_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "listing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "listing.product_id",
+                "account": "Listing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "voter_agreement",
+          "docs": [
+            "Any live agreement owned by the voter proves they are a subscribed user."
+          ]
+        },
+        {
+          "name": "voter_round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  115
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "round"
+              },
+              {
+                "kind": "account",
+                "path": "voter"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "round",
+          "type": "u64"
+        },
+        {
+          "name": "points",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "create_listing",
+      "docs": [
+        "Steward lists an escrow product. `replaceability_slots` = how many of the 4 stack",
+        "slots (compute, inference, database, storage) have open drop-in replacements."
+      ],
+      "discriminator": [
+        18,
+        168,
+        45,
+        24,
+        191,
+        31,
+        117,
+        54
+      ],
+      "accounts": [
+        {
+          "name": "steward",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "escrow_product"
+        },
+        {
+          "name": "listing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "escrow_product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "uri",
+          "type": "string"
+        },
+        {
+          "name": "replaceability_slots",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "execute_fix",
+      "docs": [
+        "After the 3-day window anyone executes: if it passed (50% quorum, more yes than no),",
+        "the registry's governance PDA signs a CPI to escrow, which pays the recipient."
+      ],
+      "discriminator": [
+        217,
+        104,
+        235,
+        141,
+        71,
+        9,
+        22,
+        60
+      ],
+      "accounts": [
+        {
+          "name": "crank",
+          "signer": true
+        },
+        {
+          "name": "proposal",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  112,
+                  111,
+                  115,
+                  97,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "proposal.product_id",
+                "account": "FixProposal"
+              },
+              {
+                "kind": "account",
+                "path": "proposal.index",
+                "account": "FixProposal"
+              }
+            ]
+          }
+        },
+        {
+          "name": "governance",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  111,
+                  118,
+                  101,
+                  114,
+                  110,
+                  97,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "proposal.product_id",
+                "account": "FixProposal"
+              }
+            ]
+          }
+        },
+        {
+          "name": "escrow_config"
+        },
+        {
+          "name": "escrow_product",
+          "writable": true
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "contingency_vault",
+          "writable": true
+        },
+        {
+          "name": "recipient_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "escrow_program",
+          "address": "DNvAQVL59YE2aVBf2xGCzQVoyyVrjcvnk5v56Y28C4rQ"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "init_registry",
+      "discriminator": [
+        131,
+        22,
+        4,
+        103,
+        24,
+        94,
+        163,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "registry_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "round_secs",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "propose_fix",
+      "docs": [
+        "Anyone proposes a paid fix for a product: max 1 per week per product, max 20%",
+        "of the contingency reserve, with hashes of the issue and the patch proof."
+      ],
+      "discriminator": [
+        41,
+        80,
+        248,
+        144,
+        68,
+        205,
+        135,
+        108
+      ],
+      "accounts": [
+        {
+          "name": "proposer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "listing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "listing.product_id",
+                "account": "Listing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "escrow_product"
+        },
+        {
+          "name": "recipient_token_account",
+          "docs": [
+            "Where the grant is paid if the vote passes."
+          ]
+        },
+        {
+          "name": "proposal",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  112,
+                  111,
+                  115,
+                  97,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "listing.product_id",
+                "account": "Listing"
+              },
+              {
+                "kind": "account",
+                "path": "listing.proposal_count",
+                "account": "Listing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "issue_ref_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "patch_proof_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "refresh_trust_score",
+      "docs": [
+        "Anyone recomputes the trust score from the escrow product's live state."
+      ],
+      "discriminator": [
+        91,
+        24,
+        138,
+        113,
+        35,
+        244,
+        89,
+        12
+      ],
+      "accounts": [
+        {
+          "name": "listing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "listing.product_id",
+                "account": "Listing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "escrow_product"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_attested_scores",
+      "docs": [
+        "Admin (attestor) records the privacy-passport and SLA scores (0-100 each)."
+      ],
+      "discriminator": [
+        236,
+        203,
+        117,
+        79,
+        122,
+        201,
+        7,
+        61
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "registry_config"
+          ]
+        },
+        {
+          "name": "registry_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "listing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "listing.product_id",
+                "account": "Listing"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "passport_score",
+          "type": "u8"
+        },
+        {
+          "name": "sla_score",
+          "type": "u8"
+        },
+        {
+          "name": "suspended",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "vote_fix",
+      "docs": [
+        "One vote per live agreement on this product (one agreement, one vote)."
+      ],
+      "discriminator": [
+        27,
+        240,
+        168,
+        29,
+        101,
+        133,
+        220,
+        153
+      ],
+      "accounts": [
+        {
+          "name": "voter",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "proposal",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  112,
+                  111,
+                  115,
+                  97,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "proposal.product_id",
+                "account": "FixProposal"
+              },
+              {
+                "kind": "account",
+                "path": "proposal.index",
+                "account": "FixProposal"
+              }
+            ]
+          }
+        },
+        {
+          "name": "voter_agreement"
+        },
+        {
+          "name": "fix_vote",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  105,
+                  120,
+                  95,
+                  118,
+                  111,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "proposal"
+              },
+              {
+                "kind": "account",
+                "path": "voter_agreement.agreement_id",
+                "account": "Agreement"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "approve",
+          "type": "bool"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "FixProposal",
+      "discriminator": [
+        48,
+        167,
+        157,
+        231,
+        203,
+        105,
+        52,
+        216
+      ]
+    },
+    {
+      "name": "FixVote",
+      "discriminator": [
+        31,
+        136,
+        164,
+        82,
+        45,
+        243,
+        63,
+        156
+      ]
+    },
+    {
+      "name": "Listing",
+      "discriminator": [
+        218,
+        32,
+        50,
+        73,
+        43,
+        134,
+        26,
+        58
+      ]
+    },
+    {
+      "name": "RegistryConfig",
+      "discriminator": [
+        23,
+        118,
+        10,
+        246,
+        173,
+        231,
+        243,
+        156
+      ]
+    },
+    {
+      "name": "VoterRound",
+      "discriminator": [
+        242,
+        23,
+        114,
+        250,
+        11,
+        239,
+        70,
+        39
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "FixExecuted",
+      "discriminator": [
+        240,
+        227,
+        33,
+        155,
+        234,
+        81,
+        36,
+        115
+      ]
+    },
+    {
+      "name": "FixProposed",
+      "discriminator": [
+        209,
+        188,
+        113,
+        97,
+        98,
+        161,
+        94,
+        63
+      ]
+    },
+    {
+      "name": "FixVoted",
+      "discriminator": [
+        68,
+        197,
+        238,
+        212,
+        249,
+        38,
+        101,
+        32
+      ]
+    },
+    {
+      "name": "ListingCreated",
+      "discriminator": [
+        94,
+        164,
+        167,
+        255,
+        246,
+        186,
+        12,
+        96
+      ]
+    },
+    {
+      "name": "PointsCast",
+      "discriminator": [
+        181,
+        233,
+        23,
+        54,
+        39,
+        194,
+        107,
+        35
+      ]
+    },
+    {
+      "name": "TrustScoreUpdated",
+      "discriminator": [
+        105,
+        104,
+        218,
+        9,
+        165,
+        191,
+        162,
+        198
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidParam",
+      "msg": "Invalid parameter"
+    },
+    {
+      "code": 6002,
+      "name": "UriTooLong",
+      "msg": "URI too long"
+    },
+    {
+      "code": 6003,
+      "name": "Unauthorized",
+      "msg": "Signer is not allowed to do this"
+    },
+    {
+      "code": 6004,
+      "name": "ProductMismatch",
+      "msg": "Account belongs to a different product"
+    },
+    {
+      "code": 6005,
+      "name": "NotSubscribed",
+      "msg": "Voter has no live subscription"
+    },
+    {
+      "code": 6006,
+      "name": "WrongRound",
+      "msg": "Not the current voting round"
+    },
+    {
+      "code": 6007,
+      "name": "PointsExceeded",
+      "msg": "Only 3 points per round per subscribed user"
+    },
+    {
+      "code": 6008,
+      "name": "ListingSuspended",
+      "msg": "Listing is suspended"
+    },
+    {
+      "code": 6009,
+      "name": "ProposalCooldown",
+      "msg": "Only one fix proposal per product per week"
+    },
+    {
+      "code": 6010,
+      "name": "ProposalTooLarge",
+      "msg": "Fix proposal exceeds 20% of the contingency reserve"
+    },
+    {
+      "code": 6011,
+      "name": "ProductAbandoned",
+      "msg": "Product is abandoned; contingency is reserved for refunds"
+    },
+    {
+      "code": 6012,
+      "name": "VotingClosed",
+      "msg": "Voting window is closed"
+    },
+    {
+      "code": 6013,
+      "name": "VotingOpen",
+      "msg": "Voting window is still open"
+    },
+    {
+      "code": 6014,
+      "name": "AlreadyExecuted",
+      "msg": "Proposal already executed"
+    }
+  ],
+  "types": [
+    {
+      "name": "Agreement",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "mode",
+            "type": {
+              "defined": {
+                "name": "ContractMode"
+              }
+            }
+          },
+          {
+            "name": "subscriber",
+            "type": "pubkey"
+          },
+          {
+            "name": "refund_to",
+            "type": "pubkey"
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "start_ts",
+            "type": "i64"
+          },
+          {
+            "name": "start_product_period",
+            "type": "u64"
+          },
+          {
+            "name": "funded_periods",
+            "type": "u64"
+          },
+          {
+            "name": "released_periods",
+            "type": "u64"
+          },
+          {
+            "name": "escrow_balance",
+            "type": "u64"
+          },
+          {
+            "name": "contingency_contributed",
+            "type": "u64"
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "refunded",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ContractMode",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "PreLaunchBet"
+          },
+          {
+            "name": "YearlyEscrow"
+          },
+          {
+            "name": "LifetimeDeal"
+          },
+          {
+            "name": "RecurringEscrow"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FixExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "index",
+            "type": "u64"
+          },
+          {
+            "name": "passed",
+            "type": "bool"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FixProposal",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "index",
+            "type": "u64"
+          },
+          {
+            "name": "proposer",
+            "type": "pubkey"
+          },
+          {
+            "name": "recipient_token_account",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "issue_ref_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "patch_proof_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "created_ts",
+            "type": "i64"
+          },
+          {
+            "name": "deadline_ts",
+            "type": "i64"
+          },
+          {
+            "name": "votes_for",
+            "type": "u64"
+          },
+          {
+            "name": "votes_against",
+            "type": "u64"
+          },
+          {
+            "name": "quorum_base",
+            "type": "u64"
+          },
+          {
+            "name": "executed",
+            "type": "bool"
+          },
+          {
+            "name": "passed",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FixProposed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "index",
+            "type": "u64"
+          },
+          {
+            "name": "proposer",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "deadline_ts",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FixVote",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "proposal",
+            "type": "pubkey"
+          },
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "approve",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FixVoted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "index",
+            "type": "u64"
+          },
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "approve",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Listing",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "uri",
+            "type": "string"
+          },
+          {
+            "name": "replaceability_slots",
+            "type": "u8"
+          },
+          {
+            "name": "passport_score",
+            "type": "u8"
+          },
+          {
+            "name": "sla_score",
+            "type": "u8"
+          },
+          {
+            "name": "trust_score_bps",
+            "type": "u16"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "round_points",
+            "type": "u64"
+          },
+          {
+            "name": "total_points",
+            "type": "u64"
+          },
+          {
+            "name": "suspended",
+            "type": "bool"
+          },
+          {
+            "name": "last_proposal_ts",
+            "type": "i64"
+          },
+          {
+            "name": "proposal_count",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ListingArchetype",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "ProprietaryAttested"
+          },
+          {
+            "name": "StewardManagedOSS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ListingCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PointsCast",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "voter",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "points",
+            "type": "u8"
+          },
+          {
+            "name": "points_left",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Product",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "archetype",
+            "type": {
+              "defined": {
+                "name": "ListingArchetype"
+              }
+            }
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "enclave_signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "enclave_attestation_pda",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "tee_verified",
+            "type": "bool"
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "agreement_uri",
+            "type": "string"
+          },
+          {
+            "name": "walkaway_bundle_uri",
+            "type": "string"
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "launch_deadline_ts",
+            "type": "i64"
+          },
+          {
+            "name": "open_source_pledge_subs",
+            "type": "u64"
+          },
+          {
+            "name": "committed_subscriptions",
+            "type": "u64"
+          },
+          {
+            "name": "open_bidding_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ProductStatus"
+              }
+            }
+          },
+          {
+            "name": "last_heartbeat_period",
+            "type": "u64"
+          },
+          {
+            "name": "last_heartbeat_ts",
+            "type": "i64"
+          },
+          {
+            "name": "latest_trace_root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "ops_reserve_balance",
+            "type": "u64"
+          },
+          {
+            "name": "contingency_reserve_balance",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProductStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "PreLaunch"
+          },
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Abandoned"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtocolConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "accepted_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "cc_verifier_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "protocol_fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "ops_reserve_bps",
+            "type": "u16"
+          },
+          {
+            "name": "contingency_bps",
+            "type": "u16"
+          },
+          {
+            "name": "next_product_id",
+            "type": "u64"
+          },
+          {
+            "name": "next_agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RegistryConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "round_secs",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TrustScoreUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "trust_score_bps",
+            "type": "u16"
+          },
+          {
+            "name": "uptime",
+            "type": "u8"
+          },
+          {
+            "name": "passport",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VoterRound",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "voter",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u64"
+          },
+          {
+            "name": "points_used",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}

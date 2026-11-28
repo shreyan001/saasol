@@ -76,4 +76,14 @@ pub enum EscrowError {
     VaultDepositMismatch,
     #[msg("Duplicate mutable token accounts are not permitted")]
     DuplicateMutableAccount,
+    #[msg("Periods exceed MAX_PERIODS (12)")]
+    PeriodsTooLarge,
+    #[msg("Destination is not the sassol_budget vault for this product")]
+    InvalidBudgetVault,
+    #[msg("Signer is not the sassol_registry governance authority for this product")]
+    InvalidGovernanceAuthority,
+    #[msg("Grant exceeds 20% of the contingency reserve")]
+    GrantTooLarge,
+    #[msg("Contingency is locked for refunds once a product is Abandoned")]
+    ContingencyLocked,
 }

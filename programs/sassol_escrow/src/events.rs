@@ -92,3 +92,20 @@ pub struct RefundClaimed {
     pub contingency_refund: u64,
     pub timestamp: i64,
 }
+
+#[event]
+pub struct OpsSweptToBudget {
+    pub product_id: u64,
+    pub budget_vault: Pubkey,
+    pub amount: u64,
+    pub timestamp: i64,
+}
+
+#[event]
+pub struct ContingencyGrantReleased {
+    pub product_id: u64,
+    pub recipient_token_account: Pubkey,
+    pub amount: u64,
+    pub remaining_reserve: u64,
+    pub timestamp: i64,
+}
