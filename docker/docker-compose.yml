@@ -1,8 +1,8 @@
 services:
   inference-enclave:
     build:
-      context: ./inference-enclave
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: docker/inference-enclave/Dockerfile
     container_name: sassol-inference-enclave
     restart: unless-stopped
     ports:
@@ -11,17 +11,21 @@ services:
       - NODE_ENV=production
       - PORT=8787
       - SOLANA_RPC_URL=${SOLANA_RPC_URL:-https://api.devnet.solana.com}
-      - SASSOL_ESCROW_PROGRAM_ID=${SASSOL_ESCROW_PROGRAM_ID:-TBD}
-      - CC_VERIFIER_PROGRAM_ID=${CC_VERIFIER_PROGRAM_ID:-TBD}
-      # Confidential LLM backend (Phala GPU TEE / Nito / OpenAI-compatible TEE endpoint)
+      - SASSOL_ESCROW_PROGRAM_ID=${SASSOL_ESCROW_PROGRAM_ID:-DNvAQVL59YE2aVBf2xGCzQVoyyVrjcvnk5v56Y28C4rQ}
+      - CC_VERIFIER_PROGRAM_ID=${CC_VERIFIER_PROGRAM_ID:-}
+      - SASSOL_PRODUCT_ID=${SASSOL_PRODUCT_ID:-1}
+      - DEMO_PERIOD_SECS=${DEMO_PERIOD_SECS:-60}
+      - DEMO_GRACE_SECS=${DEMO_GRACE_SECS:-30}
+      # Confidential LLM backend (Phala GPU TEE / RedPill / OpenAI-compatible TEE endpoint)
       - TEE_INFERENCE_BASE_URL=${TEE_INFERENCE_BASE_URL:-https://api.redpill.ai/v1}
       - TEE_INFERENCE_MODEL=${TEE_INFERENCE_MODEL:-phala/deepseek-v4.1-flash}
       - TEE_INFERENCE_API_KEY=${TEE_INFERENCE_API_KEY:-}
-      # Payment metering via solana-foundation/pay-kit (x402 / Payment Channels)
+      # Payment metering via x402 / Payment Channels
       - X402_NETWORK=${X402_NETWORK:-solana-devnet}
       - X402_USDC_MINT=${X402_USDC_MINT:-4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU}
       # Runtime attestation mode: "tdx" | "sev-snp" | "devnet-sim"
       - TEE_ATTESTATION_MODE=${TEE_ATTESTATION_MODE:-devnet-sim}
+      - HEARTBEAT_AUTOSTART=${HEARTBEAT_AUTOSTART:-true}
     # When deploying to Phala Cloud CVM (`phala deploy -c docker/docker-compose.yml`),
     # mount the dstack/TDX socket to generate real hardware quotes:
     # volumes:
