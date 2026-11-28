@@ -1,0 +1,21 @@
+[package]
+name = "sassol_budget"
+version = "0.1.0"
+description = "SASSOL operational compute reserve and x402/channel settlement program"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "sassol_budget"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+
+[dependencies]
+anchor-lang = "1.2.1"
+anchor-spl = "1.2.1"

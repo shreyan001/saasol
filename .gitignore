@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Rust / Anchor / Solana build artifacts
+target/
+.anchor/
+test-ledger/
+**/*.rs.bk
+
+# Next.js / TypeScript build artifacts
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & Secrets (NEVER commit .env or keypairs)
+.env
+.env.*
+!.env.example
+*-keypair.json
+*.keypair.json
+
+# Agent tooling & skill locks
+.agents/
+skills-lock.json
+
+# OS / Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

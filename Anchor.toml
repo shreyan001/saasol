@@ -1,0 +1,27 @@
+[toolchain]
+anchor_version = "1.2.1"
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+sassol_escrow = "DNvAQVL59YE2aVBf2xGCzQVoyyVrjcvnk5v56Y28C4rQ"
+sassol_budget = "4MphJHGyACj6QKPa2oAyBT4zdz7tqftYhzpH3L53CKu8"
+sassol_registry = "5rx4h3QoLjn6ecizkuXiNmayrqT2cGtu5sLm3HCnL5P2"
+
+[programs.devnet]
+sassol_escrow = "DNvAQVL59YE2aVBf2xGCzQVoyyVrjcvnk5v56Y28C4rQ"
+sassol_budget = "4MphJHGyACj6QKPa2oAyBT4zdz7tqftYhzpH3L53CKu8"
+sassol_registry = "5rx4h3QoLjn6ecizkuXiNmayrqT2cGtu5sLm3HCnL5P2"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "npm run test"
