@@ -1,12 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f6f5f1;
+  --bg: #f4f3ef;
   --surface: #ffffff;
+  --surface-subtle: #faf9f6;
   --ink: #111111;
-  --muted: #66645d;
-  --border: #d8d6ce;
-  --accent: #ea580c;
+  --muted: #5a5852;
+  --border: #d8d5cd;
+  --border-strong: #b8b4aa;
+  --accent: #ff4d00;
+  --accent-soft: #fff2ec;
+  --verified: #0e7c47;
+  --verified-soft: #ecf7f1;
+  --warning: #b45309;
+  --warning-soft: #fef6e7;
 }
 
 html,
@@ -14,6 +21,19 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
+    Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle industrial grid rule for technical telemetry containers */
+.grid-hairline {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
