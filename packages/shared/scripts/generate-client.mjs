@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '../../..');
-const idlPath = resolve(repoRoot, 'target/idl/sassol_escrow.json');
+const idlPath = existsSync(resolve(repoRoot, 'idl/sassol_escrow.json'))
+  ? resolve(repoRoot, 'idl/sassol_escrow.json')
+  : resolve(repoRoot, 'target/idl/sassol_escrow.json');
 const outDir = resolve(__dirname, '../src/generated');
 
 async function main() {

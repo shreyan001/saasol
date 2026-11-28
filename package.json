@@ -9,12 +9,14 @@
   "workspaces": [
     "packages/shared",
     "agent",
-    "web"
+    "web",
+    "api"
   ],
   "scripts": {
-    "typecheck": "npm run build --workspace=@sassol/shared && npm run typecheck --workspace=@sassol/shared && npm run typecheck --workspace=@sassol/agent && npm run typecheck --workspace=@sassol/web",
-    "build": "npm run build --workspace=@sassol/shared && npm run build --workspace=@sassol/agent && npm run build --workspace=@sassol/web",
-    "codegen": "npm run codegen --workspace=@sassol/shared"
+    "typecheck": "npm run build --workspace=@sassol/shared && npm run typecheck --workspace=@sassol/shared && npm run typecheck --workspace=@sassol/agent && npm run typecheck --workspace=@sassol/web && npm run typecheck --workspace=@sassol/api",
+    "build": "npm run build --workspace=@sassol/shared && npm run build --workspace=@sassol/agent && npm run build --workspace=@sassol/web && npm run build --workspace=@sassol/api",
+    "codegen": "npm run codegen --workspace=@sassol/shared",
+    "codegen:schemas": "npm run codegen:schemas --workspace=@sassol/shared"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
