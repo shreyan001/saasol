@@ -1,11 +1,30 @@
-# Hardened Docker scaffold for SASSOL Confidential Inference Enclave
-# Compatible with:
-#   1. Local Devnet development (TEE_ATTESTATION_MODE=devnet-sim)
-#   2. Solana Confidential Compute sidecar (Intel TDX / AMD SEV-SNP / GCP Confidential Space)
-#   3. Phala Cloud CVM (`phala deploy -c docker/docker-compose.yml`)
-#   4. Akash Confidential Compute
+# Hardened multi-stage Docker build for SASSOL Confidential Inference Enclave
+# Build from repository root:
+#   docker build -f docker/inference-enclave/Dockerfile .
+# Or via docker compose:
+#   docker compose -f docker/docker-compose.yml build
 
-FROM node:22-alpine AS base
+FROM node:22-alpine AS builder
+
+WORKDIR /workspace
+
+# Copy workspace manifests & lockfile for reproducible install
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY packages/shared/package.json packages/shared/tsconfig.json ./packages/shared/
+COPY agent/package.json agent/tsconfig.json ./agent/
+COPY web/package.json ./web/
+
+RUN npm ci --workspace=@sassol/shared --workspace=@sassol/agent
+
+# Copy source for @sassol/shared and @sassol/agent only
+COPY packages/shared/src ./packages/shared/src
+COPY agent/src ./agent/src
+
+RUN npm run build --workspace=@sassol/shared && \
+    npm run build --workspace=@sassol/agent && \
+    npm prune --omit=dev
+
+FROM node:22-alpine AS runtime
 
 RUN apk add --no-cache ca-certificates wget
 
@@ -14,37 +33,18 @@ WORKDIR /app
 # Non-root enclave user for minimal attack surface
 RUN addgroup -S enclave && adduser -S enclave -G enclave
 
-# Lane I (M3A) will replace this placeholder with the built `agent/` bundle
-COPY --chown=enclave:enclave package*.json* ./
+COPY --from=builder --chown=enclave:enclave /workspace/package.json ./package.json
+COPY --from=builder --chown=enclave:enclave /workspace/node_modules ./node_modules
+COPY --from=builder --chown=enclave:enclave /workspace/packages/shared/package.json ./packages/shared/package.json
+COPY --from=builder --chown=enclave:enclave /workspace/packages/shared/dist ./packages/shared/dist
+COPY --from=builder --chown=enclave:enclave /workspace/agent/package.json ./agent/package.json
+COPY --from=builder --chown=enclave:enclave /workspace/agent/dist ./agent/dist
 
-RUN cat <<'EOF' > /app/health-stub.mjs
-import http from "node:http";
-
-const port = Number(process.env.PORT || 8787);
-const server = http.createServer((req, res) => {
-  if (req.url === "/health") {
-    res.writeHead(200, { "content-type": "application/json" });
-    res.end(
-      JSON.stringify({
-        status: "scaffold-ready",
-        service: "sassol-inference-enclave",
-        mode: process.env.TEE_ATTESTATION_MODE || "devnet-sim",
-        note: "Replace with Lane I M3A agent bundle (attestation + heartbeat + x402 gateway)",
-      })
-    );
-    return;
-  }
-  res.writeHead(404, { "content-type": "application/json" });
-  res.end(JSON.stringify({ error: "Not implemented yet — complete M3A" }));
-});
-
-server.listen(port, "0.0.0.0", () => {
-  console.log(`[sassol-enclave] listening on :${port}`);
-});
-EOF
+ENV NODE_ENV=production
+ENV PORT=8787
 
 USER enclave
 
 EXPOSE 8787
 
-CMD ["node", "/app/health-stub.mjs"]
+CMD ["node", "agent/dist/index.js"]
