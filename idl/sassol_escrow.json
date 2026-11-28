@@ -1,0 +1,1984 @@
+{
+  "address": "DNvAQVL59YE2aVBf2xGCzQVoyyVrjcvnk5v56Y28C4rQ",
+  "metadata": {
+    "name": "sassol_escrow",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "SASSOL sovereign software subscription escrow program"
+  },
+  "instructions": [
+    {
+      "name": "activate_product",
+      "discriminator": [
+        234,
+        83,
+        15,
+        69,
+        167,
+        159,
+        25,
+        161
+      ],
+      "accounts": [
+        {
+          "name": "steward",
+          "signer": true,
+          "relations": [
+            "product"
+          ]
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "target_status",
+          "type": {
+            "defined": {
+              "name": "ProductStatus"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "claim_refund",
+      "discriminator": [
+        15,
+        16,
+        30,
+        161,
+        255,
+        228,
+        97,
+        60
+      ],
+      "accounts": [
+        {
+          "name": "crank",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "agreement",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  103,
+                  114,
+                  101,
+                  101,
+                  109,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "agreement.agreement_id",
+                "account": "Agreement"
+              }
+            ]
+          }
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "agreement_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  103,
+                  114,
+                  101,
+                  101,
+                  109,
+                  101,
+                  110,
+                  116,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "agreement.agreement_id",
+                "account": "Agreement"
+              }
+            ]
+          }
+        },
+        {
+          "name": "contingency_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  116,
+                  105,
+                  110,
+                  103,
+                  101,
+                  110,
+                  99,
+                  121,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "refund_to_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "declare_abandoned",
+      "discriminator": [
+        109,
+        153,
+        96,
+        119,
+        109,
+        254,
+        247,
+        132
+      ],
+      "accounts": [
+        {
+          "name": "steward",
+          "signer": true,
+          "relations": [
+            "product"
+          ]
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "reason_code",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "heartbeat",
+      "discriminator": [
+        202,
+        104,
+        56,
+        6,
+        240,
+        170,
+        63,
+        134
+      ],
+      "accounts": [
+        {
+          "name": "enclave_signer",
+          "signer": true,
+          "relations": [
+            "product"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "enclave_attestation",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "period",
+          "type": "u64"
+        },
+        {
+          "name": "trace_root",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize_config",
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "treasury",
+          "type": "pubkey"
+        },
+        {
+          "name": "cc_verifier_program",
+          "type": "pubkey"
+        },
+        {
+          "name": "protocol_fee_bps",
+          "type": "u16"
+        },
+        {
+          "name": "ops_reserve_bps",
+          "type": "u16"
+        },
+        {
+          "name": "contingency_bps",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "register_product",
+      "discriminator": [
+        224,
+        97,
+        195,
+        220,
+        124,
+        218,
+        78,
+        43
+      ],
+      "accounts": [
+        {
+          "name": "steward",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.next_product_id",
+                "account": "ProtocolConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ops_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  112,
+                  115,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.next_product_id",
+                "account": "ProtocolConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "contingency_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  116,
+                  105,
+                  110,
+                  103,
+                  101,
+                  110,
+                  99,
+                  121,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.next_product_id",
+                "account": "ProtocolConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "RegisterProductParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "release_period",
+      "discriminator": [
+        157,
+        185,
+        134,
+        132,
+        89,
+        6,
+        95,
+        95
+      ],
+      "accounts": [
+        {
+          "name": "crank",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "agreement",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  103,
+                  114,
+                  101,
+                  101,
+                  109,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "agreement.agreement_id",
+                "account": "Agreement"
+              }
+            ]
+          }
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "agreement_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  103,
+                  114,
+                  101,
+                  101,
+                  109,
+                  101,
+                  110,
+                  116,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "agreement.agreement_id",
+                "account": "Agreement"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ops_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  112,
+                  115,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "contingency_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  116,
+                  105,
+                  110,
+                  103,
+                  101,
+                  110,
+                  99,
+                  121,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "steward_token_account",
+          "writable": true
+        },
+        {
+          "name": "treasury_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "subscribe",
+      "discriminator": [
+        254,
+        28,
+        191,
+        138,
+        156,
+        179,
+        183,
+        53
+      ],
+      "accounts": [
+        {
+          "name": "subscriber",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "subscriber_token_account",
+          "writable": true
+        },
+        {
+          "name": "agreement",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  103,
+                  114,
+                  101,
+                  101,
+                  109,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.next_agreement_id",
+                "account": "ProtocolConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "agreement_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  103,
+                  114,
+                  101,
+                  101,
+                  109,
+                  101,
+                  110,
+                  116,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.next_agreement_id",
+                "account": "ProtocolConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "mode",
+          "type": {
+            "defined": {
+              "name": "ContractMode"
+            }
+          }
+        },
+        {
+          "name": "periods",
+          "type": "u64"
+        },
+        {
+          "name": "refund_to",
+          "type": "pubkey"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Agreement",
+      "discriminator": [
+        83,
+        212,
+        5,
+        110,
+        225,
+        249,
+        197,
+        84
+      ]
+    },
+    {
+      "name": "Product",
+      "discriminator": [
+        102,
+        76,
+        55,
+        251,
+        38,
+        73,
+        224,
+        229
+      ]
+    },
+    {
+      "name": "ProtocolConfig",
+      "discriminator": [
+        207,
+        91,
+        250,
+        28,
+        152,
+        179,
+        215,
+        209
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "Agreement",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "mode",
+            "type": {
+              "defined": {
+                "name": "ContractMode"
+              }
+            }
+          },
+          {
+            "name": "subscriber",
+            "type": "pubkey"
+          },
+          {
+            "name": "refund_to",
+            "type": "pubkey"
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "start_ts",
+            "type": "i64"
+          },
+          {
+            "name": "start_product_period",
+            "type": "u64"
+          },
+          {
+            "name": "funded_periods",
+            "type": "u64"
+          },
+          {
+            "name": "released_periods",
+            "type": "u64"
+          },
+          {
+            "name": "escrow_balance",
+            "type": "u64"
+          },
+          {
+            "name": "contingency_contributed",
+            "type": "u64"
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "refunded",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigInitialized",
+      "type": {
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "accepted_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "cc_verifier_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "protocol_fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "ops_reserve_bps",
+            "type": "u16"
+          },
+          {
+            "name": "contingency_bps",
+            "type": "u16"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "ContractMode",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "PreLaunchBet"
+          },
+          {
+            "name": "YearlyEscrow"
+          },
+          {
+            "name": "LifetimeDeal"
+          },
+          {
+            "name": "RecurringEscrow"
+          }
+        ]
+      }
+    },
+    {
+      "name": "HeartbeatRecorded",
+      "type": {
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "period",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "trace_root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "tee_verified",
+            "type": "bool"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ProductStatus"
+              }
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "ListingArchetype",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "ProprietaryAttested"
+          },
+          {
+            "name": "StewardManagedOSS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpenSourcePledgeReached",
+      "type": {
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "committed_subscriptions",
+            "type": "u64"
+          },
+          {
+            "name": "open_source_pledge_subs",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "PeriodReleased",
+      "type": {
+        "fields": [
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "released_periods",
+            "type": "u64"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "steward_share",
+            "type": "u64"
+          },
+          {
+            "name": "ops",
+            "type": "u64"
+          },
+          {
+            "name": "contingency",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Product",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "archetype",
+            "type": {
+              "defined": {
+                "name": "ListingArchetype"
+              }
+            }
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "enclave_signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "enclave_attestation_pda",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "tee_verified",
+            "type": "bool"
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "agreement_uri",
+            "type": "string"
+          },
+          {
+            "name": "walkaway_bundle_uri",
+            "type": "string"
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "launch_deadline_ts",
+            "type": "i64"
+          },
+          {
+            "name": "open_source_pledge_subs",
+            "type": "u64"
+          },
+          {
+            "name": "committed_subscriptions",
+            "type": "u64"
+          },
+          {
+            "name": "open_bidding_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ProductStatus"
+              }
+            }
+          },
+          {
+            "name": "last_heartbeat_period",
+            "type": "u64"
+          },
+          {
+            "name": "last_heartbeat_ts",
+            "type": "i64"
+          },
+          {
+            "name": "latest_trace_root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "ops_reserve_balance",
+            "type": "u64"
+          },
+          {
+            "name": "contingency_reserve_balance",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProductAbandoned",
+      "type": {
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "reason_code",
+            "type": "u16"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "ProductActivated",
+      "type": {
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ProductStatus"
+              }
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "ProductRegistered",
+      "type": {
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "archetype",
+            "type": {
+              "defined": {
+                "name": "ListingArchetype"
+              }
+            }
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "launch_deadline_ts",
+            "type": "i64"
+          },
+          {
+            "name": "open_source_pledge_subs",
+            "type": "u64"
+          },
+          {
+            "name": "open_bidding_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "ProductStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "PreLaunch"
+          },
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Abandoned"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtocolConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "accepted_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "cc_verifier_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "protocol_fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "ops_reserve_bps",
+            "type": "u16"
+          },
+          {
+            "name": "contingency_bps",
+            "type": "u16"
+          },
+          {
+            "name": "next_product_id",
+            "type": "u64"
+          },
+          {
+            "name": "next_agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RefundClaimed",
+      "type": {
+        "fields": [
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "refund_to",
+            "type": "pubkey"
+          },
+          {
+            "name": "escrow_refund",
+            "type": "u64"
+          },
+          {
+            "name": "contingency_refund",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "RegisterProductParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "archetype",
+            "type": {
+              "defined": {
+                "name": "ListingArchetype"
+              }
+            }
+          },
+          {
+            "name": "enclave_signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "enclave_attestation_pda",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "agreement_uri",
+            "type": "string"
+          },
+          {
+            "name": "walkaway_bundle_uri",
+            "type": "string"
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "launch_deadline_ts",
+            "type": "i64"
+          },
+          {
+            "name": "open_source_pledge_subs",
+            "type": "u64"
+          },
+          {
+            "name": "open_bidding_enabled",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Subscribed",
+      "type": {
+        "fields": [
+          {
+            "name": "agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "subscriber",
+            "type": "pubkey"
+          },
+          {
+            "name": "refund_to",
+            "type": "pubkey"
+          },
+          {
+            "name": "mode",
+            "type": {
+              "defined": {
+                "name": "ContractMode"
+              }
+            }
+          },
+          {
+            "name": "periods",
+            "type": "u64"
+          },
+          {
+            "name": "total_amount",
+            "type": "u64"
+          },
+          {
+            "name": "start_product_period",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    }
+  ],
+  "constants": [],
+  "events": [
+    {
+      "discriminator": [
+        181,
+        49,
+        200,
+        156,
+        19,
+        167,
+        178,
+        91
+      ],
+      "name": "ConfigInitialized"
+    },
+    {
+      "discriminator": [
+        171,
+        129,
+        156,
+        232,
+        208,
+        84,
+        30,
+        86
+      ],
+      "name": "HeartbeatRecorded"
+    },
+    {
+      "discriminator": [
+        32,
+        47,
+        100,
+        43,
+        187,
+        186,
+        98,
+        93
+      ],
+      "name": "OpenSourcePledgeReached"
+    },
+    {
+      "discriminator": [
+        249,
+        85,
+        232,
+        228,
+        82,
+        163,
+        214,
+        42
+      ],
+      "name": "PeriodReleased"
+    },
+    {
+      "discriminator": [
+        79,
+        80,
+        170,
+        213,
+        167,
+        211,
+        60,
+        177
+      ],
+      "name": "ProductAbandoned"
+    },
+    {
+      "discriminator": [
+        122,
+        228,
+        230,
+        74,
+        173,
+        94,
+        99,
+        124
+      ],
+      "name": "ProductActivated"
+    },
+    {
+      "discriminator": [
+        116,
+        97,
+        68,
+        213,
+        201,
+        211,
+        170,
+        221
+      ],
+      "name": "ProductRegistered"
+    },
+    {
+      "discriminator": [
+        136,
+        64,
+        242,
+        99,
+        4,
+        244,
+        208,
+        130
+      ],
+      "name": "RefundClaimed"
+    },
+    {
+      "discriminator": [
+        135,
+        59,
+        105,
+        76,
+        190,
+        236,
+        138,
+        228
+      ],
+      "name": "Subscribed"
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow or underflow"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidBpsConfig",
+      "msg": "Protocol fee, ops reserve, and contingency basis points must sum to <= 10000"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidAddress",
+      "msg": "Address must not be the default pubkey"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidPrice",
+      "msg": "Price per period must be greater than zero"
+    },
+    {
+      "code": 6004,
+      "name": "InvalidPeriodSecs",
+      "msg": "Period duration in seconds must be greater than zero"
+    },
+    {
+      "code": 6005,
+      "name": "InvalidGraceSecs",
+      "msg": "Grace period in seconds must be non-negative"
+    },
+    {
+      "code": 6006,
+      "name": "InvalidLaunchDeadline",
+      "msg": "Launch deadline timestamp must be valid for the requested status"
+    },
+    {
+      "code": 6007,
+      "name": "InvalidDataFlowHash",
+      "msg": "Data flow agreement hash must be non-zero"
+    },
+    {
+      "code": 6008,
+      "name": "UriTooLong",
+      "msg": "URI exceeds maximum allowed length of 128 bytes"
+    },
+    {
+      "code": 6009,
+      "name": "UnauthorizedSteward",
+      "msg": "Only the product steward may perform this action"
+    },
+    {
+      "code": 6010,
+      "name": "UnauthorizedEnclave",
+      "msg": "Only the configured enclave signer may post heartbeats"
+    },
+    {
+      "code": 6011,
+      "name": "InvalidProductStatus",
+      "msg": "Product status does not permit this operation"
+    },
+    {
+      "code": 6012,
+      "name": "InvalidTargetStatus",
+      "msg": "Target status must be PreLaunch or Active"
+    },
+    {
+      "code": 6013,
+      "name": "InvalidContractMode",
+      "msg": "Contract mode is incompatible with the product status"
+    },
+    {
+      "code": 6014,
+      "name": "InvalidPeriods",
+      "msg": "Funded periods must be greater than zero"
+    },
+    {
+      "code": 6015,
+      "name": "InvalidMint",
+      "msg": "Mint does not match protocol accepted_mint"
+    },
+    {
+      "code": 6016,
+      "name": "InvalidTokenProgram",
+      "msg": "Token program does not match the mint owner"
+    },
+    {
+      "code": 6017,
+      "name": "InvalidStewardTokenAccount",
+      "msg": "Steward token account owner mismatch"
+    },
+    {
+      "code": 6018,
+      "name": "InvalidTreasuryTokenAccount",
+      "msg": "Treasury token account owner mismatch"
+    },
+    {
+      "code": 6019,
+      "name": "InvalidRefundTokenAccount",
+      "msg": "Refund token account owner mismatch"
+    },
+    {
+      "code": 6020,
+      "name": "InvalidSubscriberTokenAccount",
+      "msg": "Subscriber token account owner mismatch"
+    },
+    {
+      "code": 6021,
+      "name": "ProductMismatch",
+      "msg": "Agreement does not belong to the supplied product"
+    },
+    {
+      "code": 6022,
+      "name": "HeartbeatMissing",
+      "msg": "Required enclave heartbeat has not been posted yet"
+    },
+    {
+      "code": 6023,
+      "name": "InvalidHeartbeatPeriod",
+      "msg": "Heartbeat period must be strictly greater than last_heartbeat_period"
+    },
+    {
+      "code": 6024,
+      "name": "LaunchDeadlineMissed",
+      "msg": "Pre-launch deadline has already passed"
+    },
+    {
+      "code": 6025,
+      "name": "MissingAttestationAccount",
+      "msg": "Enclave attestation PDA account must be provided when configured on the product"
+    },
+    {
+      "code": 6026,
+      "name": "InvalidAttestationPda",
+      "msg": "Supplied enclave attestation account does not match product.enclave_attestation_pda"
+    },
+    {
+      "code": 6027,
+      "name": "InvalidAttestationOwner",
+      "msg": "Enclave attestation PDA is not owned by cc_verifier_program"
+    },
+    {
+      "code": 6028,
+      "name": "InvalidAttestationData",
+      "msg": "Enclave attestation PDA data is invalid or does not bind enclave_signer"
+    },
+    {
+      "code": 6029,
+      "name": "AttestationExpired",
+      "msg": "Enclave attestation has expired"
+    },
+    {
+      "code": 6030,
+      "name": "AlreadyAbandoned",
+      "msg": "Product is already abandoned"
+    },
+    {
+      "code": 6031,
+      "name": "AlreadyRefunded",
+      "msg": "Agreement has already been refunded"
+    },
+    {
+      "code": 6032,
+      "name": "AllPeriodsReleased",
+      "msg": "All funded periods for this agreement have already been released"
+    },
+    {
+      "code": 6033,
+      "name": "NothingToRefund",
+      "msg": "No refundable escrow or contingency balance remains"
+    },
+    {
+      "code": 6034,
+      "name": "RefundNotAvailable",
+      "msg": "Refund conditions have not been met yet"
+    },
+    {
+      "code": 6035,
+      "name": "VaultDepositMismatch",
+      "msg": "Vault balance delta did not match expected deposit amount"
+    },
+    {
+      "code": 6036,
+      "name": "DuplicateMutableAccount",
+      "msg": "Duplicate mutable token accounts are not permitted"
+    }
+  ]
+}

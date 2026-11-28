@@ -1,18 +1,84 @@
 use anchor_lang::prelude::*;
 
+pub mod constants;
+pub mod errors;
+pub mod events;
+pub mod instructions;
+pub mod math;
+pub mod state;
+#[cfg(test)]
+mod tests;
+
+pub use instructions::*;
+use state::{ContractMode, ProductStatus};
+
 declare_id!("DNvAQVL59YE2aVBf2xGCzQVoyyVrjcvnk5v56Y28C4rQ");
 
 #[program]
 pub mod sassol_escrow {
     use super::*;
 
-    /// M1 baseline stub; full SPEC-ESCROW-001 implementation lands in M2.
-    pub fn initialize(_ctx: Context<Initialize>) -> Result<()> {
-        Ok(())
+    pub fn initialize_config(
+        ctx: Context<InitializeConfig>,
+        treasury: Pubkey,
+        cc_verifier_program: Pubkey,
+        protocol_fee_bps: u16,
+        ops_reserve_bps: u16,
+        contingency_bps: u16,
+    ) -> Result<()> {
+        instructions::initialize_config::handler(
+            ctx,
+            treasury,
+            cc_verifier_program,
+            protocol_fee_bps,
+            ops_reserve_bps,
+            contingency_bps,
+        )
     }
-}
 
-#[derive(Accounts)]
-pub struct Initialize<'info> {
-    pub signer: Signer<'info>,
+    pub fn register_product(
+        ctx: Context<RegisterProduct>,
+        params: RegisterProductParams,
+    ) -> Result<()> {
+        instructions::register_product::handler(ctx, params)
+    }
+
+    pub fn activate_product(
+        ctx: Context<ActivateProduct>,
+        target_status: ProductStatus,
+    ) -> Result<()> {
+        instructions::activate_product::handler(ctx, target_status)
+    }
+
+    pub fn subscribe(
+        ctx: Context<Subscribe>,
+        mode: ContractMode,
+        periods: u64,
+        refund_to: Pubkey,
+    ) -> Result<()> {
+        instructions::subscribe::handler(ctx, mode, periods, refund_to)
+    }
+
+    pub fn heartbeat(
+        ctx: Context<Heartbeat>,
+        period: u64,
+        trace_root: [u8; 32],
+    ) -> Result<()> {
+        instructions::heartbeat::handler(ctx, period, trace_root)
+    }
+
+    pub fn release_period(ctx: Context<ReleasePeriod>) -> Result<()> {
+        instructions::release_period::handler(ctx)
+    }
+
+    pub fn declare_abandoned(
+        ctx: Context<DeclareAbandoned>,
+        reason_code: u16,
+    ) -> Result<()> {
+        instructions::declare_abandoned::handler(ctx, reason_code)
+    }
+
+    pub fn claim_refund(ctx: Context<ClaimRefund>) -> Result<()> {
+        instructions::claim_refund::handler(ctx)
+    }
 }
