@@ -433,7 +433,7 @@ export default function AgentPage() {
                   HTTP 402 · PAYMENT-REQUIRED (x402 Challenge)
                 </span>
                 <span className="border border-[var(--accent)] bg-white px-2 py-0.5 font-mono text-[11px] tabular-nums">
-                  {(Number(pendingChallenge.challenge.maxAmountAtomic) / 1_000_000).toFixed(4)} USDC
+                  {(Number(pendingChallenge.challenge.maxAmountRequired) / 1_000_000).toFixed(4)} USDC
                 </span>
               </div>
               <p className="mt-2 text-xs text-[var(--ink)]">
@@ -447,10 +447,10 @@ export default function AgentPage() {
                   Network: <span className="text-[var(--ink)]">{pendingChallenge.challenge.network}</span>
                 </div>
                 <div className="truncate">
-                  Asset Mint: <span className="text-[var(--ink)]">{pendingChallenge.challenge.assetMint}</span>
+                  Mint: <span className="text-[var(--ink)]">{pendingChallenge.challenge.mint}</span>
                 </div>
                 <div className="truncate">
-                  Pay To: <span className="text-[var(--ink)]">{pendingChallenge.challenge.payTo}</span>
+                  Recipient: <span className="text-[var(--ink)]">{pendingChallenge.challenge.recipient}</span>
                 </div>
               </dl>
               <div className="mt-4 flex flex-wrap items-center justify-end gap-2">

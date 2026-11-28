@@ -43,11 +43,12 @@ export interface ConfidentialChatResponse {
 }
 
 export interface X402PaymentChallenge {
-  readonly scheme: 'exact' | 'channel';
+  readonly scheme: 'exact' | 'channel' | 'x402-solana-v1' | string;
   readonly network: string;
-  readonly assetMint: string;
-  readonly payTo: string;
-  readonly maxAmountAtomic: string;
+  readonly mint: string;
+  readonly recipient: string;
+  readonly amountAtomic?: string;
+  readonly maxAmountRequired: string;
   readonly resource: string;
   readonly rawHeader: string;
   readonly reason: string;
@@ -201,23 +202,36 @@ function parsePaymentChallenge(res: Response, bodyText: string): X402PaymentChal
   return {
     scheme: parsed.scheme === 'channel' ? 'channel' : 'exact',
     network: typeof parsed.network === 'string' ? parsed.network : 'solana:devnet',
-    assetMint: typeof parsed.asset === 'string' ? parsed.asset : DEVNET_USDC_MINT,
-    payTo:
-      typeof parsed.payTo === 'string'
-        ? parsed.payTo
-        : 'Enc1vK9m2pQr8sTu2vWx9A7xK9pLm3vQ8rTn2wYb5cFd',
-    maxAmountAtomic:
+    mint:
+      typeof parsed.mint === 'string'
+        ? parsed.mint
+        : typeof parsed.asset === 'string'
+          ? parsed.asset
+          : DEVNET_USDC_MINT,
+    recipient:
+      typeof parsed.recipient === 'string'
+        ? parsed.recipient
+        : typeof parsed.payTo === 'string'
+          ? parsed.payTo
+          : 'Enc1vK9m2pQr8sTu2vWx9A7xK9pLm3vQ8rTn2wYb5cFd',
+    amountAtomic:
+      typeof parsed.amountAtomic === 'string' ? parsed.amountAtomic : undefined,
+    maxAmountRequired:
       typeof parsed.maxAmountRequired === 'string'
         ? parsed.maxAmountRequired
         : typeof parsed.maxAmountAtomic === 'string'
           ? parsed.maxAmountAtomic
           : '25000',
-    resource: '/v1/confidential/chat',
+    resource: typeof parsed.resource === 'string' ? parsed.resource : '/v1/confidential/chat',
     rawHeader: headerVal || btoa(JSON.stringify(parsed)),
     reason:
-      typeof parsed.error === 'string'
-        ? parsed.error
-        : 'HTTP 402 Payment Required — authorize x402 USDC micro-settlement or active OpsVault channel.',
+      typeof parsed.reason === 'string'
+        ? parsed.reason
+        : typeof parsed.description === 'string'
+          ? parsed.description
+          : typeof parsed.error === 'string'
+            ? parsed.error
+            : 'HTTP 402 Payment Required — authorize x402 USDC micro-settlement or active OpsVault channel.',
   };
 }
 
@@ -294,15 +308,15 @@ export async function buildSimulatedX402PaymentSignature(
   challenge: X402PaymentChallenge
 ): Promise<string> {
   const digest = await sha256Hex(
-    `${payerAddress}:${challenge.payTo}:${challenge.maxAmountAtomic}:${Date.now()}`
+    `${payerAddress}:${challenge.recipient}:${challenge.maxAmountRequired}:${Date.now()}`
   );
   const envelope = {
     x402Version: 2,
     scheme: challenge.scheme,
     network: challenge.network,
-    asset: challenge.assetMint,
+    asset: challenge.mint,
     payer: payerAddress,
-    amountAtomic: challenge.maxAmountAtomic,
+    amountAtomic: challenge.maxAmountRequired,
     txProofStub: `devnet-x402-${digest.slice(0, 24)}`,
   };
   return btoa(JSON.stringify(envelope));
@@ -323,15 +337,18 @@ export async function simulateOfflineConfidentialChat(
       challenge: {
         scheme: 'exact',
         network: 'solana:devnet',
-        assetMint: DEVNET_USDC_MINT,
-        payTo: 'Enc1vK9m2pQr8sTu2vWx9A7xK9pLm3vQ8rTn2wYb5cFd',
-        maxAmountAtomic: '15000', // 0.015 USDC
+        mint: DEVNET_USDC_MINT,
+        recipient: 'Enc1vK9m2pQr8sTu2vWx9A7xK9pLm3vQ8rTn2wYb5cFd',
+        amountAtomic: '15000',
+        maxAmountRequired: '15000', // 0.015 USDC
         resource: '/v1/confidential/chat',
         rawHeader: btoa(
           JSON.stringify({
             scheme: 'exact',
             network: 'solana:devnet',
-            asset: DEVNET_USDC_MINT,
+            mint: DEVNET_USDC_MINT,
+            recipient: 'Enc1vK9m2pQr8sTu2vWx9A7xK9pLm3vQ8rTn2wYb5cFd',
+            amountAtomic: '15000',
             maxAmountRequired: '15000',
           })
         ),
