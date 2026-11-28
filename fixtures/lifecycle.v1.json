@@ -1,0 +1,176 @@
+{
+  "version": "1.0.0",
+  "name": "lifecycle.v1",
+  "description": "Deterministic SASSOL lifecycle fixture for escrow, api, and web integration testing",
+  "wallets": {
+    "steward": "Stew1111111111111111111111111111111111111111",
+    "subscriberA": "SubA1111111111111111111111111111111111111111",
+    "subscriberB": "SubB1111111111111111111111111111111111111111",
+    "enclaveSigner": "Enc11111111111111111111111111111111111111111",
+    "treasury": "Trea1111111111111111111111111111111111111111",
+    "crank": "Cran1111111111111111111111111111111111111111"
+  },
+  "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+  "config": {
+    "protocolFeeBps": 250,
+    "opsReserveBps": 3000,
+    "contingencyBps": 2000,
+    "periodSecs": "60",
+    "graceSecs": "30"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "ix": "initialize_config",
+      "signer": "steward",
+      "args": {
+        "treasury": "Trea1111111111111111111111111111111111111111",
+        "ccVerifierProgram": "11111111111111111111111111111111",
+        "protocolFeeBps": 250,
+        "opsReserveBps": 3000,
+        "contingencyBps": 2000
+      },
+      "clock": 1000
+    },
+    {
+      "step": 2,
+      "ix": "register_product",
+      "signer": "steward",
+      "args": {
+        "productId": "1",
+        "archetype": "EverydaySaas",
+        "mode": "ProprietaryAttested",
+        "pricePerPeriod": "1000000",
+        "periodSecs": "60",
+        "graceSecs": "30",
+        "launchDeadlineTs": "2000",
+        "openSourcePledgeSubs": 100,
+        "dataFlowAgreementHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "agreementUri": "https://sassol.app/manifests/1.json",
+        "walkawayBundleUri": "https://sassol.app/bundles/1.tar.gz"
+      },
+      "clock": 1010
+    },
+    {
+      "step": 3,
+      "ix": "activate_product",
+      "signer": "steward",
+      "args": {
+        "productId": "1",
+        "status": "Active"
+      },
+      "clock": 1020
+    },
+    {
+      "step": 4,
+      "ix": "subscribe",
+      "signer": "subscriberA",
+      "args": {
+        "productId": "1",
+        "agreementId": "101",
+        "fundedPeriods": 3,
+        "amountPaid": "3000000"
+      },
+      "clock": 1030
+    },
+    {
+      "step": 5,
+      "ix": "subscribe",
+      "signer": "subscriberB",
+      "args": {
+        "productId": "1",
+        "agreementId": "102",
+        "fundedPeriods": 2,
+        "amountPaid": "2000000"
+      },
+      "clock": 1040
+    },
+    {
+      "step": 6,
+      "ix": "heartbeat",
+      "signer": "enclaveSigner",
+      "args": {
+        "productId": "1",
+        "period": "1",
+        "traceRoot": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "clock": 1060
+    },
+    {
+      "step": 7,
+      "ix": "release_period",
+      "signer": "crank",
+      "args": {
+        "productId": "1",
+        "agreementId": "101"
+      },
+      "clock": 1070
+    },
+    {
+      "step": 8,
+      "ix": "heartbeat",
+      "signer": "enclaveSigner",
+      "args": {
+        "productId": "1",
+        "period": "2",
+        "traceRoot": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "clock": 1120
+    },
+    {
+      "step": 9,
+      "ix": "release_period",
+      "signer": "crank",
+      "args": {
+        "productId": "1",
+        "agreementId": "101"
+      },
+      "clock": 1130
+    },
+    {
+      "step": 10,
+      "ix": "declare_abandoned",
+      "signer": "steward",
+      "args": {
+        "productId": "1"
+      },
+      "clock": 1200
+    },
+    {
+      "step": 11,
+      "ix": "claim_refund",
+      "signer": "subscriberA",
+      "args": {
+        "productId": "1",
+        "agreementId": "101"
+      },
+      "clock": 1210
+    },
+    {
+      "step": 12,
+      "ix": "claim_refund",
+      "signer": "subscriberB",
+      "args": {
+        "productId": "1",
+        "agreementId": "102"
+      },
+      "clock": 1220
+    }
+  ],
+  "expect": {
+    "finalMetrics": {
+      "escrowTvl": "0",
+      "opsReserves": "600000",
+      "contingencyReserves": "0",
+      "liveAgreements": 0,
+      "products": 1,
+      "activeProducts": 0,
+      "stewards": 1,
+      "activations": 1,
+      "refundsPaid": "3000000",
+      "normalisedMrr": "0",
+      "newAgreements7d": 2,
+      "asOfSlot": "1220"
+    }
+  }
+}
