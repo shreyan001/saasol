@@ -1,0 +1,1027 @@
+{
+  "address": "4MphJHGyACj6QKPa2oAyBT4zdz7tqftYhzpH3L53CKu8",
+  "metadata": {
+    "name": "sassol_budget",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "SASSOL operational compute reserve and x402/channel settlement program"
+  },
+  "docs": [
+    "sassol_budget: the product's operations wallet (the 30% \"OpsVault\" share).",
+    "The agent key draws from it to pay hosting / inference within a per-period cap,",
+    "cost changes are dampened to +/-15% per update, and the steward can only take",
+    "surplus out after a 7-day public review lock."
+  ],
+  "instructions": [
+    {
+      "name": "cancel_excess_withdrawal",
+      "docs": [
+        "Steward cancels a pending excess request."
+      ],
+      "discriminator": [
+        111,
+        13,
+        97,
+        97,
+        112,
+        178,
+        217,
+        72
+      ],
+      "accounts": [
+        {
+          "name": "steward",
+          "signer": true,
+          "relations": [
+            "budget"
+          ]
+        },
+        {
+          "name": "budget",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  100,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "budget.product_id",
+                "account": "Budget"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "draw",
+      "docs": [
+        "Agent pays an operating cost (hosting, inference, storage) to a provider.",
+        "Capped at 120% of the per-period allowance (burst cap)."
+      ],
+      "discriminator": [
+        61,
+        40,
+        62,
+        184,
+        31,
+        176,
+        24,
+        130
+      ],
+      "accounts": [
+        {
+          "name": "agent",
+          "signer": true,
+          "relations": [
+            "budget"
+          ]
+        },
+        {
+          "name": "budget",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  100,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "budget.product_id",
+                "account": "Budget"
+              }
+            ]
+          }
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "budget_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  100,
+                  103,
+                  101,
+                  116,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "budget.product_id",
+                "account": "Budget"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payee_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "receipt_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "init_budget",
+      "docs": [
+        "Steward opens the budget for an escrow product and its vault token account."
+      ],
+      "discriminator": [
+        202,
+        164,
+        28,
+        162,
+        227,
+        172,
+        104,
+        54
+      ],
+      "accounts": [
+        {
+          "name": "steward",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "escrow_product"
+        },
+        {
+          "name": "escrow_config"
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "budget",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  100,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "escrow_product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "budget_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  100,
+                  103,
+                  101,
+                  116,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "escrow_product.product_id",
+                "account": "Product"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "allowance_per_period",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "release_review_funds",
+      "docs": [
+        "Anyone can execute a matured excess request; pays the steward what is still surplus."
+      ],
+      "discriminator": [
+        194,
+        38,
+        205,
+        252,
+        97,
+        226,
+        243,
+        78
+      ],
+      "accounts": [
+        {
+          "name": "crank",
+          "signer": true
+        },
+        {
+          "name": "budget",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  100,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "budget.product_id",
+                "account": "Budget"
+              }
+            ]
+          }
+        },
+        {
+          "name": "accepted_mint"
+        },
+        {
+          "name": "budget_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  100,
+                  103,
+                  101,
+                  116,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "budget.product_id",
+                "account": "Budget"
+              }
+            ]
+          }
+        },
+        {
+          "name": "steward_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "request_excess_withdrawal",
+      "docs": [
+        "Steward asks to withdraw surplus above the reserve; starts a 7-day review lock."
+      ],
+      "discriminator": [
+        65,
+        15,
+        90,
+        98,
+        147,
+        199,
+        94,
+        1
+      ],
+      "accounts": [
+        {
+          "name": "steward",
+          "signer": true,
+          "relations": [
+            "budget"
+          ]
+        },
+        {
+          "name": "budget",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  100,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "budget.product_id",
+                "account": "Budget"
+              }
+            ]
+          }
+        },
+        {
+          "name": "budget_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  100,
+                  103,
+                  101,
+                  116,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "budget.product_id",
+                "account": "Budget"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_cost",
+      "docs": [
+        "Agent reports a new per-period cost; applied with a +/-15% dampener."
+      ],
+      "discriminator": [
+        14,
+        127,
+        69,
+        113,
+        227,
+        207,
+        202,
+        214
+      ],
+      "accounts": [
+        {
+          "name": "agent",
+          "signer": true,
+          "relations": [
+            "budget"
+          ]
+        },
+        {
+          "name": "budget",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  100,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "budget.product_id",
+                "account": "Budget"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "requested_allowance",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Budget",
+      "discriminator": [
+        35,
+        151,
+        58,
+        65,
+        187,
+        148,
+        119,
+        218
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "BudgetDrawn",
+      "discriminator": [
+        124,
+        65,
+        201,
+        230,
+        81,
+        253,
+        225,
+        120
+      ]
+    },
+    {
+      "name": "BudgetInitialized",
+      "discriminator": [
+        102,
+        230,
+        54,
+        213,
+        245,
+        76,
+        151,
+        35
+      ]
+    },
+    {
+      "name": "CostUpdated",
+      "discriminator": [
+        143,
+        3,
+        203,
+        151,
+        20,
+        144,
+        248,
+        63
+      ]
+    },
+    {
+      "name": "ExcessReleased",
+      "discriminator": [
+        77,
+        127,
+        113,
+        186,
+        23,
+        61,
+        97,
+        26
+      ]
+    },
+    {
+      "name": "ExcessRequested",
+      "discriminator": [
+        74,
+        56,
+        148,
+        83,
+        40,
+        209,
+        184,
+        86
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6002,
+      "name": "Unauthorized",
+      "msg": "Signer is not allowed to do this"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidMint",
+      "msg": "Mint does not match the protocol mint"
+    },
+    {
+      "code": 6004,
+      "name": "BurstCapExceeded",
+      "msg": "Draw exceeds 120% of this period's allowance (burst cap)"
+    },
+    {
+      "code": 6005,
+      "name": "ExceedsExcess",
+      "msg": "Amount exceeds the surplus above the reserve"
+    },
+    {
+      "code": 6006,
+      "name": "RequestPending",
+      "msg": "An excess withdrawal is already pending"
+    },
+    {
+      "code": 6007,
+      "name": "NothingPending",
+      "msg": "No excess withdrawal is pending"
+    },
+    {
+      "code": 6008,
+      "name": "ReviewLocked",
+      "msg": "The 7-day review lock has not ended"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidPeriod",
+      "msg": "Period length must be greater than zero"
+    }
+  ],
+  "types": [
+    {
+      "name": "Budget",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "escrow_product",
+            "type": "pubkey"
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "allowance_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_start_ts",
+            "type": "i64"
+          },
+          {
+            "name": "drawn_this_period",
+            "type": "u64"
+          },
+          {
+            "name": "total_drawn",
+            "type": "u64"
+          },
+          {
+            "name": "pending_excess",
+            "type": "u64"
+          },
+          {
+            "name": "pending_unlock_ts",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BudgetDrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "payee",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "drawn_this_period",
+            "type": "u64"
+          },
+          {
+            "name": "receipt_hash",
+            "docs": [
+              "Hash of the off-chain earnings/cost receipt (RP-002)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BudgetInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "allowance_per_period",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CostUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "old_allowance",
+            "type": "u64"
+          },
+          {
+            "name": "requested_allowance",
+            "type": "u64"
+          },
+          {
+            "name": "applied_allowance",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExcessReleased",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExcessRequested",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "unlock_ts",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ListingArchetype",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "ProprietaryAttested"
+          },
+          {
+            "name": "StewardManagedOSS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Product",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "archetype",
+            "type": {
+              "defined": {
+                "name": "ListingArchetype"
+              }
+            }
+          },
+          {
+            "name": "steward",
+            "type": "pubkey"
+          },
+          {
+            "name": "enclave_signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "enclave_attestation_pda",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "tee_verified",
+            "type": "bool"
+          },
+          {
+            "name": "data_flow_agreement_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "agreement_uri",
+            "type": "string"
+          },
+          {
+            "name": "walkaway_bundle_uri",
+            "type": "string"
+          },
+          {
+            "name": "price_per_period",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "grace_secs",
+            "type": "i64"
+          },
+          {
+            "name": "launch_deadline_ts",
+            "type": "i64"
+          },
+          {
+            "name": "open_source_pledge_subs",
+            "type": "u64"
+          },
+          {
+            "name": "committed_subscriptions",
+            "type": "u64"
+          },
+          {
+            "name": "open_bidding_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ProductStatus"
+              }
+            }
+          },
+          {
+            "name": "last_heartbeat_period",
+            "type": "u64"
+          },
+          {
+            "name": "last_heartbeat_ts",
+            "type": "i64"
+          },
+          {
+            "name": "latest_trace_root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "ops_reserve_balance",
+            "type": "u64"
+          },
+          {
+            "name": "contingency_reserve_balance",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProductStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "PreLaunch"
+          },
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Abandoned"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtocolConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "accepted_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "cc_verifier_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "protocol_fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "ops_reserve_bps",
+            "type": "u16"
+          },
+          {
+            "name": "contingency_bps",
+            "type": "u16"
+          },
+          {
+            "name": "next_product_id",
+            "type": "u64"
+          },
+          {
+            "name": "next_agreement_id",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}

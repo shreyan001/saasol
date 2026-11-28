@@ -49,7 +49,7 @@ pub struct ReleasePeriod<'info> {
         token::authority = agreement,
         token::token_program = token_program,
     )]
-    pub agreement_vault: InterfaceAccount<'info, TokenAccount>,
+    pub agreement_vault: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         mut,
@@ -59,7 +59,7 @@ pub struct ReleasePeriod<'info> {
         token::authority = product,
         token::token_program = token_program,
     )]
-    pub ops_vault: InterfaceAccount<'info, TokenAccount>,
+    pub ops_vault: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         mut,
@@ -69,7 +69,7 @@ pub struct ReleasePeriod<'info> {
         token::authority = product,
         token::token_program = token_program,
     )]
-    pub contingency_vault: InterfaceAccount<'info, TokenAccount>,
+    pub contingency_vault: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         mut,
@@ -77,7 +77,7 @@ pub struct ReleasePeriod<'info> {
         token::token_program = token_program,
         constraint = steward_token_account.owner == product.steward @ EscrowError::InvalidStewardTokenAccount,
     )]
-    pub steward_token_account: InterfaceAccount<'info, TokenAccount>,
+    pub steward_token_account: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         mut,
@@ -85,7 +85,7 @@ pub struct ReleasePeriod<'info> {
         token::token_program = token_program,
         constraint = treasury_token_account.owner == config.treasury @ EscrowError::InvalidTreasuryTokenAccount,
     )]
-    pub treasury_token_account: InterfaceAccount<'info, TokenAccount>,
+    pub treasury_token_account: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         constraint = *accepted_mint.to_account_info().owner == token_program.key() @ EscrowError::InvalidTokenProgram,

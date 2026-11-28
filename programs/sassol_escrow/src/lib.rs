@@ -81,4 +81,17 @@ pub mod sassol_escrow {
     pub fn claim_refund(ctx: Context<ClaimRefund>) -> Result<()> {
         instructions::claim_refund::handler(ctx)
     }
+
+    /// Additive (Wave 1 bridge): sweep the 30% ops share into the sassol_budget vault.
+    pub fn sweep_ops_to_budget(ctx: Context<SweepOpsToBudget>) -> Result<()> {
+        instructions::sweep_ops_to_budget::handler(ctx)
+    }
+
+    /// Additive (Wave 1 bridge): pay a passed contingency fix proposal (registry-signed).
+    pub fn release_contingency_grant(
+        ctx: Context<ReleaseContingencyGrant>,
+        amount: u64,
+    ) -> Result<()> {
+        instructions::release_contingency_grant::handler(ctx, amount)
+    }
 }

@@ -29,6 +29,9 @@ fn so_path() -> PathBuf {
 fn load_svm_or_skip() -> Option<LiteSVM> {
     let path = so_path();
     if !path.exists() {
+        if std::env::var("REQUIRE_SO").as_deref() == Ok("1") {
+            panic!("REQUIRE_SO=1 but {} is missing; run anchor build first", path.display());
+        }
         eprintln!(
             "[litesvm] Skipping SBF test because {} does not exist (build with anchor build / cargo-build-sbf on Linux/WSL).",
             path.display()
@@ -67,6 +70,8 @@ fn send_ix(
     signers: &[&Keypair],
     ix: Instruction,
 ) -> Result<TransactionMetadata, String> {
+    // Fresh blockhash per tx so identical retries are not rejected as AlreadyProcessed.
+    svm.expire_blockhash();
     let tx = Transaction::new(
         signers,
         Message::new(&[ix], Some(&payer.pubkey())),
@@ -484,7 +489,7 @@ fn run_full_lifecycle(svm: LiteSVM, use_token_2022: bool) {
     // T-05: period 2 release blocked without heartbeat 2
     assert!(release_period(&mut env, 0, 0).is_err());
 
-    // T-07 & T-08: killswitch abandon -> claim_refund returns unreleased (2*997) + contingency (199)
+    // T-07, T-08 & T-27: killswitch abandon -> claim_refund returns unreleased (2*997) + contingency (199)
     let sub_before = token_balance(&env.svm, &env.subscriber_ata);
     abandon(&mut env, product0).unwrap();
     assert!(post_heartbeat(&mut env, product0, 2, Some(att_pda)).is_err());
@@ -510,4 +515,261 @@ fn run_full_lifecycle(svm: LiteSVM, use_token_2022: bool) {
     assert!(claim_refund(&mut env, 2, 2).is_err());
     set_clock_ts(&mut env.svm, 3_091);
     claim_refund(&mut env, 2, 2).unwrap();
+
+    // T-25: MAX_PERIODS = 12 on-chain (13 rejected, 12 accepted)
+    set_clock_ts(&mut env.svm, 4_000);
+    let product3 = register_product(&mut env, 3, 997, 0, 0, None).unwrap();
+    activate_product(&mut env, product3, ProductStatus::Active).unwrap();
+    assert!(subscribe(&mut env, product3, 3, ContractMode::RecurringEscrow, 13).is_err());
+    subscribe(&mut env, product3, 3, ContractMode::RecurringEscrow, 12).unwrap();
+
+    // T-26: missed heartbeat refunds escrow only; contingency stays in the ContingencyVault
+    post_heartbeat(&mut env, product3, 1, None).unwrap();
+    release_period(&mut env, 3, 3).unwrap();
+    let cont3 = pda(&[CONTINGENCY_VAULT_SEED, &3u64.to_le_bytes()]);
+    let cont_before = token_balance(&env.svm, &cont3);
+    assert_eq!(cont_before, 199);
+    // period 2 deadline = 4000 + 2*60 + 30 = 4150
+    set_clock_ts(&mut env.svm, 4_151);
+    let sub_before = token_balance(&env.svm, &env.subscriber_ata);
+    claim_refund(&mut env, 3, 3).unwrap();
+    assert_eq!(token_balance(&env.svm, &env.subscriber_ata), sub_before + 11 * 997);
+    assert_eq!(token_balance(&env.svm, &cont3), cont_before);
+    let agr3: Agreement = fetch_anchor_account(&env.svm, &pda(&[AGREEMENT_SEED, &3u64.to_le_bytes()]));
+    assert!(agr3.refunded);
+    assert_eq!(agr3.contingency_contributed, 199);
+}
+
+// ---------------------------------------------------------------------------
+// Cross-program bridge: escrow -> sassol_budget (30% ops) and
+// escrow <- sassol_registry (3-points voting, fix proposal paid from contingency)
+// ---------------------------------------------------------------------------
+
+fn pda_for(program: AnchorPubkey, seeds: &[&[u8]]) -> Address {
+    to_addr(AnchorPubkey::find_program_address(seeds, &program).0)
+}
+
+fn load_peer(svm: &mut LiteSVM, name: &str, id: AnchorPubkey) {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../../target/deploy/{name}.so"));
+    if !path.exists() {
+        panic!("{} missing; run anchor build first", path.display());
+    }
+    svm.add_program_from_file(to_addr(id), &path).expect("load peer program");
+}
+
+#[test]
+fn litesvm_bridge_budget_and_registry() {
+    let Some(mut svm) = load_svm_or_skip() else {
+        return;
+    };
+    load_peer(&mut svm, "sassol_budget", sassol_budget::ID);
+    load_peer(&mut svm, "sassol_registry", sassol_registry::ID);
+    let mut env = setup_env(svm, false);
+    init_config(&mut env, 250, 3000, 2000).unwrap();
+
+    // Active product 0, one 3-period agreement, period 1 released: ops 299, contingency 199.
+    let product0 = register_product(&mut env, 0, 997, 0, 0, None).unwrap();
+    activate_product(&mut env, product0, ProductStatus::Active).unwrap();
+    let (agr0, _) = subscribe(&mut env, product0, 0, ContractMode::RecurringEscrow, 3).unwrap();
+    post_heartbeat(&mut env, product0, 1, None).unwrap();
+    release_period(&mut env, 0, 0).unwrap();
+    let pid = 0u64.to_le_bytes();
+    let ops_vault = pda(&[OPS_VAULT_SEED, &pid]);
+    let cont_vault = pda(&[CONTINGENCY_VAULT_SEED, &pid]);
+    assert_eq!(token_balance(&env.svm, &ops_vault), 299);
+    assert_eq!(token_balance(&env.svm, &cont_vault), 199);
+
+    // --- budget: init, sweep, draw within the 120% burst cap ---
+    let budget = pda_for(sassol_budget::ID, &[sassol_budget::BUDGET_SEED, &pid]);
+    let budget_vault = pda_for(sassol_budget::ID, &[sassol_budget::BUDGET_VAULT_SEED, &pid]);
+    let ix = anchor_ix_for(
+        sassol_budget::ID,
+        &sassol_budget::accounts::InitBudget {
+            steward: to_anchor(env.steward.pubkey()),
+            escrow_product: to_anchor(product0),
+            escrow_config: to_anchor(pda(&[CONFIG_SEED])),
+            accepted_mint: to_anchor(env.mint),
+            budget: to_anchor(budget),
+            budget_vault: to_anchor(budget_vault),
+            token_program: to_anchor(env.token_program),
+            system_program: to_anchor(system_program::ID),
+        },
+        &sassol_budget::instruction::InitBudget { allowance_per_period: 200 },
+    );
+    send_ix(&mut env.svm, &env.steward, &[&env.steward], ix).unwrap();
+
+    let sweep = sassol_escrow::accounts::SweepOpsToBudget {
+        crank: to_anchor(env.crank.pubkey()),
+        config: to_anchor(pda(&[CONFIG_SEED])),
+        product: to_anchor(product0),
+        accepted_mint: to_anchor(env.mint),
+        ops_vault: to_anchor(ops_vault),
+        budget_vault: to_anchor(budget_vault),
+        token_program: to_anchor(env.token_program),
+    };
+    send_ix(&mut env.svm, &env.crank, &[&env.crank], anchor_ix(&sweep, &sassol_escrow::instruction::SweepOpsToBudget {})).unwrap();
+    assert_eq!(token_balance(&env.svm, &budget_vault), 299);
+    assert_eq!(token_balance(&env.svm, &ops_vault), 0);
+    let p: Product = fetch_anchor_account(&env.svm, &product0);
+    assert_eq!(p.ops_reserve_balance, 0);
+    // Sweep to a wrong vault is rejected.
+    let mut bad = sweep;
+    bad.budget_vault = to_anchor(env.treasury_ata);
+    assert!(send_ix(&mut env.svm, &env.crank, &[&env.crank], anchor_ix(&bad, &sassol_escrow::instruction::SweepOpsToBudget {})).is_err());
+
+    let draw = |env: &mut TestEnv, amount: u64| {
+        let ix = anchor_ix_for(
+            sassol_budget::ID,
+            &sassol_budget::accounts::Draw {
+                agent: to_anchor(env.enclave.pubkey()),
+                budget: to_anchor(budget),
+                accepted_mint: to_anchor(env.mint),
+                budget_vault: to_anchor(budget_vault),
+                payee_token_account: to_anchor(env.treasury_ata),
+                token_program: to_anchor(env.token_program),
+            },
+            &sassol_budget::instruction::Draw { amount, receipt_hash: [1u8; 32] },
+        );
+        let enclave = env.enclave.insecure_clone();
+        send_ix(&mut env.svm, &enclave, &[&enclave], ix)
+    };
+    let treasury_before = token_balance(&env.svm, &env.treasury_ata);
+    draw(&mut env, 240).unwrap(); // 120% of 200
+    assert!(draw(&mut env, 1).is_err(), "burst cap");
+    assert_eq!(token_balance(&env.svm, &env.treasury_ata), treasury_before + 240);
+
+    // --- registry: listing, 3 points per round, fix proposal paid from contingency ---
+    set_clock_ts(&mut env.svm, 5_000);
+    let reg_cfg = pda_for(sassol_registry::ID, &[sassol_registry::REGISTRY_CONFIG_SEED]);
+    let ix = anchor_ix_for(
+        sassol_registry::ID,
+        &sassol_registry::accounts::InitRegistry {
+            admin: to_anchor(env.crank.pubkey()),
+            registry_config: to_anchor(reg_cfg),
+            system_program: to_anchor(system_program::ID),
+        },
+        &sassol_registry::instruction::InitRegistry { round_secs: 3_600 },
+    );
+    send_ix(&mut env.svm, &env.crank, &[&env.crank], ix).unwrap();
+    let listing = pda_for(sassol_registry::ID, &[sassol_registry::LISTING_SEED, &pid]);
+    let ix = anchor_ix_for(
+        sassol_registry::ID,
+        &sassol_registry::accounts::CreateListing {
+            steward: to_anchor(env.steward.pubkey()),
+            escrow_product: to_anchor(product0),
+            listing: to_anchor(listing),
+            system_program: to_anchor(system_program::ID),
+        },
+        &sassol_registry::instruction::CreateListing { uri: "ipfs://listing".into(), replaceability_slots: 3 },
+    );
+    send_ix(&mut env.svm, &env.steward, &[&env.steward], ix).unwrap();
+
+    let round = 5_000u64 / 3_600;
+    let cast = |env: &mut TestEnv, points: u8| {
+        let ix = anchor_ix_for(
+            sassol_registry::ID,
+            &sassol_registry::accounts::CastPoints {
+                voter: to_anchor(env.subscriber.pubkey()),
+                registry_config: to_anchor(reg_cfg),
+                listing: to_anchor(listing),
+                voter_agreement: to_anchor(agr0),
+                voter_round: to_anchor(pda_for(
+                    sassol_registry::ID,
+                    &[sassol_registry::VOTER_ROUND_SEED, &round.to_le_bytes(), env.subscriber.pubkey().as_ref()],
+                )),
+                system_program: to_anchor(system_program::ID),
+            },
+            &sassol_registry::instruction::CastPoints { round, points },
+        );
+        let s = env.subscriber.insecure_clone();
+        send_ix(&mut env.svm, &s, &[&s], ix)
+    };
+    cast(&mut env, 2).unwrap();
+    cast(&mut env, 1).unwrap();
+    assert!(cast(&mut env, 1).is_err(), "only 3 points per round");
+    let l: sassol_registry::Listing = fetch_anchor_account(&env.svm, &listing);
+    assert_eq!(l.round_points, 3);
+
+    let proposal = pda_for(sassol_registry::ID, &[sassol_registry::PROPOSAL_SEED, &pid, &0u64.to_le_bytes()]);
+    let propose = |env: &mut TestEnv, amount: u64| {
+        let ix = anchor_ix_for(
+            sassol_registry::ID,
+            &sassol_registry::accounts::ProposeFix {
+                proposer: to_anchor(env.crank.pubkey()),
+                listing: to_anchor(listing),
+                escrow_product: to_anchor(product0),
+                recipient_token_account: to_anchor(env.treasury_ata),
+                proposal: to_anchor(proposal),
+                system_program: to_anchor(system_program::ID),
+            },
+            &sassol_registry::instruction::ProposeFix { amount, issue_ref_hash: [2u8; 32], patch_proof_hash: [3u8; 32] },
+        );
+        let c = env.crank.insecure_clone();
+        send_ix(&mut env.svm, &c, &[&c], ix)
+    };
+    assert!(propose(&mut env, 40).is_err(), "20% of 199 is 39");
+    propose(&mut env, 39).unwrap();
+
+    let ix = anchor_ix_for(
+        sassol_registry::ID,
+        &sassol_registry::accounts::VoteFix {
+            voter: to_anchor(env.subscriber.pubkey()),
+            proposal: to_anchor(proposal),
+            voter_agreement: to_anchor(agr0),
+            fix_vote: to_anchor(pda_for(sassol_registry::ID, &[sassol_registry::FIX_VOTE_SEED, to_anchor(proposal).as_ref(), &0u64.to_le_bytes()])),
+            system_program: to_anchor(system_program::ID),
+        },
+        &sassol_registry::instruction::VoteFix { approve: true },
+    );
+    let s = env.subscriber.insecure_clone();
+    send_ix(&mut env.svm, &s, &[&s], ix.clone()).unwrap();
+    assert!(send_ix(&mut env.svm, &s, &[&s], ix).is_err(), "one vote per agreement");
+
+    let exec = anchor_ix_for(
+        sassol_registry::ID,
+        &sassol_registry::accounts::ExecuteFix {
+            crank: to_anchor(env.crank.pubkey()),
+            proposal: to_anchor(proposal),
+            governance: to_anchor(pda_for(sassol_registry::ID, &[sassol_registry::GOVERNANCE_SEED, &pid])),
+            escrow_config: to_anchor(pda(&[CONFIG_SEED])),
+            escrow_product: to_anchor(product0),
+            accepted_mint: to_anchor(env.mint),
+            contingency_vault: to_anchor(cont_vault),
+            recipient_token_account: to_anchor(env.treasury_ata),
+            token_program: to_anchor(env.token_program),
+            escrow_program: sassol_escrow::ID,
+        },
+        &sassol_registry::instruction::ExecuteFix {},
+    );
+    let c = env.crank.insecure_clone();
+    assert!(send_ix(&mut env.svm, &c, &[&c], exec.clone()).is_err(), "3-day vote still open");
+    set_clock_ts(&mut env.svm, 5_000 + 3 * 24 * 3_600 + 1);
+    let t_before = token_balance(&env.svm, &env.treasury_ata);
+    send_ix(&mut env.svm, &c, &[&c], exec).unwrap();
+    assert_eq!(token_balance(&env.svm, &env.treasury_ata), t_before + 39);
+    assert_eq!(token_balance(&env.svm, &cont_vault), 160);
+    let pr: sassol_registry::FixProposal = fetch_anchor_account(&env.svm, &proposal);
+    assert!(pr.executed && pr.passed);
+
+    // Direct call to the grant instruction without the governance PDA is rejected.
+    let fake = Keypair::new();
+    env.svm.airdrop(&fake.pubkey(), 1_000_000_000).unwrap();
+    let grant = sassol_escrow::accounts::ReleaseContingencyGrant {
+        governance: to_anchor(fake.pubkey()),
+        config: to_anchor(pda(&[CONFIG_SEED])),
+        product: to_anchor(product0),
+        accepted_mint: to_anchor(env.mint),
+        contingency_vault: to_anchor(cont_vault),
+        recipient_token_account: to_anchor(env.treasury_ata),
+        token_program: to_anchor(env.token_program),
+    };
+    assert!(send_ix(&mut env.svm, &fake, &[&fake], anchor_ix(&grant, &sassol_escrow::instruction::ReleaseContingencyGrant { amount: 1 })).is_err());
+}
+
+fn anchor_ix_for<A: ToAccountMetas, D: InstructionData>(program: AnchorPubkey, accounts: &A, data: &D) -> Instruction {
+    Instruction {
+        program_id: to_addr(program),
+        accounts: to_svm_metas(accounts.to_account_metas(None)),
+        data: data.data(),
+    }
 }

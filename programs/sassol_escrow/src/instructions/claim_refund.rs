@@ -109,6 +109,12 @@ pub fn is_refund_eligible(product: &Product, agreement: &Agreement, now: i64) ->
     Ok(false)
 }
 
+/// ADR-0005: true only for Abandoned products or a missed launch deadline.
+pub fn contingency_refundable(product: &Product, now: i64) -> bool {
+    product.status == ProductStatus::Abandoned
+        || (product.status == ProductStatus::PreLaunch && now > product.launch_deadline_ts)
+}
+
 pub fn compute_refund_amounts(
     product: &Product,
     agreement: &Agreement,
@@ -125,7 +131,19 @@ pub fn compute_refund_amounts(
     let escrow_refund = unreleased_periods
         .checked_mul(agreement.price_per_period)
         .ok_or(EscrowError::MathOverflow)?;
-    let contingency_refund = agreement.contingency_contributed;
+    // I-6 / ADR-0005: contingency is refunded only when the product is Abandoned
+    // or missed its launch deadline (still PreLaunch). A missed heartbeat on an
+    // Active product refunds the unreleased escrow only; the contingency share
+    // stays in the ContingencyVault.
+    let contingency_refund = if contingency_refundable(product, now) {
+        // Grants paid out of the reserve can leave it below the sum of contributions;
+        // never refund more than the reserve still holds.
+        agreement
+            .contingency_contributed
+            .min(product.contingency_reserve_balance)
+    } else {
+        0
+    };
 
     require!(
         escrow_refund > 0 || contingency_refund > 0,
@@ -183,7 +201,10 @@ pub(crate) fn handler(ctx: Context<ClaimRefund>) -> Result<()> {
         .escrow_balance
         .checked_sub(escrow_refund)
         .ok_or(EscrowError::MathOverflow)?;
-    agreement.contingency_contributed = 0;
+    agreement.contingency_contributed = agreement
+        .contingency_contributed
+        .checked_sub(contingency_refund)
+        .ok_or(EscrowError::MathOverflow)?;
     agreement.refunded = true;
 
     let product = &mut ctx.accounts.product;
